@@ -17,12 +17,13 @@
     --ink-2: #636366;
     --ink-3: #8E8E93;
     --blue: #007AFF;
-    --blue-soft: rgba(0, 122, 255, 0.12);
+    --blue-soft: rgba(0, 122, 255, 0.11);
     --green: #34C759;
+    --green-soft: rgba(52, 199, 89, 0.14);
     --red: #FF3B30;
     --red-soft: rgba(255, 59, 48, 0.12);
     --orange: #FF9500;
-    --shadow: 0 2px 12px rgba(0, 0, 0, 0.045);
+    --shadow: 0 2px 14px rgba(0, 0, 0, 0.048);
     --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
     --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
   }
@@ -47,19 +48,18 @@
     padding-top: env(safe-area-inset-top);
   }
 
-  /* ===== Top iOS Navigation Bar ===== */
+  /* ===== Top iOS Bar ===== */
   header {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 10px 16px 8px;
+    padding: 10px 16px 6px;
     flex-shrink: 0;
   }
-
-  .hdr-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .hdr-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
   .status-dot {
     width: 8px; height: 8px; border-radius: 50%;
     background: #C7C7CC; transition: all .25s; flex-shrink: 0;
   }
-  .status-dot.ok { background: var(--green); box-shadow: 0 0 0 3.5px rgba(52, 199, 89, 0.18); }
+  .status-dot.ok { background: var(--green); box-shadow: 0 0 0 3.5px var(--green-soft); }
   .status-dot.sim { background: var(--orange); box-shadow: 0 0 0 3.5px rgba(255, 149, 0, 0.18); }
 
   .app-title { font-size: 17px; font-weight: 600; letter-spacing: -0.3px; }
@@ -76,15 +76,15 @@
   .ios-btn {
     border: none; background: var(--card); color: var(--blue);
     padding: 6px 12px; border-radius: 999px;
-    font-size: 13px; font-weight: 600; cursor: pointer;
+    font-size: 12.5px; font-weight: 600; cursor: pointer;
     box-shadow: var(--shadow); transition: opacity .12s, transform .08s;
   }
-  .ios-btn:active { opacity: 0.7; transform: scale(0.96); }
+  .ios-btn:active { opacity: 0.72; transform: scale(0.96); }
   .ios-btn.primary { background: var(--blue); color: #fff; }
   .ios-btn.danger { background: var(--red-soft); color: var(--red); box-shadow: none; }
-  .ios-btn.ghost { background: transparent; color: var(--ink-2); box-shadow: none; padding: 6px 8px; font-weight: 500; }
+  .ios-btn.ghost { background: transparent; color: var(--ink-2); box-shadow: none; padding: 6px 7px; font-weight: 500; }
 
-  /* ===== Main Content Area ===== */
+  /* ===== Main Content ===== */
   main {
     flex: 1; min-height: 0;
     padding: 4px 14px 10px;
@@ -96,178 +96,235 @@
 
   .card {
     background: var(--card);
-    border-radius: 20px;
-    padding: 14px 16px;
+    border-radius: 22px;
     box-shadow: var(--shadow);
   }
 
-  /* ===== TAB 1: DRIVE (Fits 100% in one portrait screen, zero scroll) ===== */
-  .att-card {
-    display: flex; flex-direction: column; gap: 10px;
-    padding: 14px 16px 12px;
-    flex-shrink: 0;
+  /* ===== HERO VEHICLE STAGE (Large, Rich, Alive) ===== */
+  .hero-card {
+    position: relative;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    flex: 0 0 auto;
   }
-  .att-stage {
-    display: grid; grid-template-columns: 152px 1fr;
-    gap: 12px; align-items: center;
+
+  .stage-wrap {
+    position: relative;
+    width: 100%;
+    height: 196px;
+    background: linear-gradient(180deg, #FFFFFF 0%, #F7F8FB 76%, #EFEFF4 100%);
   }
-  .robot-canvas-wrap {
-    width: 152px; height: 124px;
-    border-radius: 16px;
-    background: #F8F8FA;
-    display: flex; align-items: center; justify-content: center;
-    position: relative; overflow: hidden;
+  #robotAnim {
+    width: 100%; height: 100%; display: block;
   }
-  .att-numbers {
-    display: flex; flex-direction: column; gap: 8px;
+
+  /* Floating minimalist HUD overlays on stage */
+  .hud-tl {
+    position: absolute; top: 12px; left: 14px;
+    pointer-events: none;
   }
-  .roll-hero {
-    display: flex; align-items: baseline; gap: 3px;
+  .roll-big {
+    display: flex; align-items: baseline; gap: 2px;
   }
   .roll-num {
-    font-size: 36px; font-weight: 600; letter-spacing: -1.2px;
+    font-size: 30px; font-weight: 600; letter-spacing: -1px;
     line-height: 1; font-variant-numeric: tabular-nums; color: var(--ink);
   }
-  .roll-deg { font-size: 16px; font-weight: 500; color: var(--ink-3); }
-  .roll-label { font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+  .roll-unit { font-size: 14px; color: var(--ink-3); font-weight: 500; }
+  .roll-sub { font-size: 11px; color: var(--ink-3); margin-top: 3px; font-variant-numeric: tabular-nums; }
 
-  .mini-metrics {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px;
-    padding-top: 8px; border-top: 1px solid var(--sep);
+  .hud-tr {
+    position: absolute; top: 12px; right: 14px;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 5px;
+    pointer-events: none;
   }
-  .mm { display: flex; flex-direction: column; }
-  .mm-k { font-size: 10.5px; color: var(--ink-3); }
-  .mm-v { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .state-badge {
+    font-size: 11px; font-weight: 600;
+    padding: 3px 9px; border-radius: 999px;
+    background: var(--blue-soft); color: var(--blue);
+  }
+  .state-badge.park { background: var(--red-soft); color: var(--red); }
+  .state-badge.ok { background: var(--green-soft); color: #248A3D; }
 
-  /* Slim Compact Toolbar (Speed Gear + E-STOP) */
-  .slim-bar {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 8px; flex-shrink: 0;
-  }
-  .gear-seg {
-    display: inline-grid; grid-template-columns: repeat(3, 1fr);
-    background: var(--fill-2); padding: 2.5px; border-radius: 10px;
-    flex: 1; max-width: 210px;
-  }
-  .gear-seg button {
-    border: none; background: transparent; color: var(--ink-2);
-    font-size: 12px; font-weight: 600; padding: 6px 0;
-    border-radius: 8px; cursor: pointer; transition: all .15s;
-  }
-  .gear-seg button.active {
-    background: var(--card); color: var(--ink);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  .gx-mini {
+    font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums;
   }
 
-  .estop-pill {
-    border: none; border-radius: 10px;
-    padding: 7px 14px; font-size: 12.5px; font-weight: 600;
-    background: var(--red-soft); color: var(--red);
-    cursor: pointer; transition: all .15s; flex-shrink: 0;
+  /* Compact Telemetry Footer inside Hero Card */
+  .hero-metrics {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    padding: 10px 14px;
+    border-top: 1px solid var(--sep);
+    background: var(--card);
   }
-  .estop-pill.engaged {
-    background: var(--red); color: #fff;
-    box-shadow: 0 2px 10px rgba(255, 59, 48, 0.35);
+  .hm { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .hm + .hm { border-left: 1px solid var(--sep); }
+  .hm-k { font-size: 10.5px; color: var(--ink-3); }
+  .hm-v { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
+
+  /* ===== COCKPIT DECK: Left 360° Joystick + Right Gear Shifter ===== */
+  .cockpit {
+    flex: 1; min-height: 215px;
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 10px;
   }
 
-  /* Dual Stick Card (fills remaining vertical space cleanly) */
-  .sticks-card {
-    flex: 1; min-height: 196px;
-    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
-    padding: 14px 12px 12px;
-    align-items: center;
+  /* Left: 360° Omnidirectional Stick */
+  .joy-card {
+    padding: 12px 14px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: space-between;
   }
-  .stick-col {
-    display: flex; flex-direction: column; align-items: center;
-    justify-content: space-between; height: 100%; gap: 8px;
+  .card-top-row {
+    width: 100%; display: flex; align-items: center; justify-content: space-between;
   }
-  .stick-head {
-    width: 100%; display: flex; justify-content: space-between; align-items: baseline;
-    padding: 0 4px;
-  }
-  .stick-name { font-size: 13px; font-weight: 600; color: var(--ink); }
-  .stick-val {
-    font-size: 12.5px; font-weight: 600; color: var(--blue);
-    font-variant-numeric: tabular-nums;
-  }
+  .c-label { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .c-val { font-size: 11.5px; font-weight: 600; color: var(--blue); font-variant-numeric: tabular-nums; }
 
-  .pad-well {
-    width: 146px; height: 146px; max-width: 100%; aspect-ratio: 1 / 1;
+  .joy-well {
+    width: 168px; height: 168px; max-width: 100%; aspect-ratio: 1 / 1;
     border-radius: 50%;
-    background: #F4F4F7;
+    background: radial-gradient(circle at 50% 45%, #F9F9FB 0%, #EFEFF4 78%, #E6E6EC 100%);
     border: 1px solid rgba(0, 0, 0, 0.05);
-    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.05);
+    box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.055);
     position: relative;
     touch-action: none;
   }
+  .joy-ring-inner {
+    position: absolute; inset: 26px; border-radius: 50%;
+    border: 1px dashed rgba(60, 60, 67, 0.14); pointer-events: none;
+  }
+  .joy-cross-h, .joy-cross-v {
+    position: absolute; background: rgba(60, 60, 67, 0.09); pointer-events: none;
+  }
+  .joy-cross-h { left: 18px; right: 18px; top: 50%; height: 1px; }
+  .joy-cross-v { top: 18px; bottom: 18px; left: 50%; width: 1px; }
 
-  /* Clean directional groove + active fill */
-  .groove-h {
-    position: absolute; left: 18px; right: 18px; top: 50%; height: 8px;
-    transform: translateY(-50%); border-radius: 4px;
-    background: #E5E5EA; pointer-events: none; overflow: hidden;
-  }
-  .groove-v {
-    position: absolute; top: 18px; bottom: 18px; left: 50%; width: 8px;
-    transform: translateX(-50%); border-radius: 4px;
-    background: #E5E5EA; pointer-events: none; overflow: hidden;
-  }
-  .groove-fill {
-    position: absolute; background: var(--blue); border-radius: 4px;
-    pointer-events: none; transition: opacity .15s;
-  }
-  .dir-hint {
+  .j-dir {
     position: absolute; font-size: 10px; font-weight: 600; color: #AEAEB2;
     pointer-events: none;
   }
-  .dir-hint.l { left: 6px; top: 50%; transform: translateY(-50%); }
-  .dir-hint.r { right: 6px; top: 50%; transform: translateY(-50%); }
-  .dir-hint.t { top: 4px; left: 50%; transform: translateX(-50%); }
-  .dir-hint.b { bottom: 4px; left: 50%; transform: translateX(-50%); }
+  .j-dir.t { top: 6px; left: 50%; transform: translateX(-50%); }
+  .j-dir.b { bottom: 6px; left: 50%; transform: translateX(-50%); }
+  .j-dir.l { left: 8px; top: 50%; transform: translateY(-50%); }
+  .j-dir.r { right: 8px; top: 50%; transform: translateY(-50%); }
 
-  .thumb-knob {
-    width: 54px; height: 54px; border-radius: 50%;
+  .joy-knob {
+    width: 58px; height: 58px; border-radius: 50%;
     position: absolute; left: 50%; top: 50%;
     transform: translate(-50%, -50%);
     background: #FFFFFF;
     border: 1px solid rgba(0, 0, 0, 0.06);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.13), 0 1px 2px rgba(0, 0, 0, 0.06);
     pointer-events: none;
     display: flex; align-items: center; justify-content: center;
-    transition: box-shadow .12s;
   }
-  .thumb-knob::after {
-    content: ""; width: 14px; height: 14px; border-radius: 50%;
+  .joy-knob::after {
+    content: ""; width: 16px; height: 16px; border-radius: 50%;
     background: #E5E5EA; transition: background .12s, transform .12s;
   }
-  .thumb-knob.active {
-    box-shadow: 0 6px 18px rgba(0, 122, 255, 0.24), 0 1px 3px rgba(0, 0, 0, 0.08);
+  .joy-knob.active {
+    box-shadow: 0 8px 20px rgba(0, 122, 255, 0.25), 0 1px 3px rgba(0, 0, 0, 0.08);
   }
-  .thumb-knob.active::after {
+  .joy-knob.active::after {
     background: var(--blue); transform: scale(1.1);
   }
+  .joy-well.locked { opacity: 0.45; }
 
-  .stick-sub { font-size: 11px; color: var(--ink-3); }
+  .joy-foot { font-size: 11px; color: var(--ink-3); }
+
+  /* Right: Automotive Gear Shifter (挂挡杆 S / 3 / 2 / 1 / P) */
+  .gear-card {
+    padding: 12px 12px;
+    display: flex; flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .shifter-area {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 44px;
+    gap: 8px;
+    align-items: stretch;
+    margin: 8px 0 4px;
+    min-height: 156px;
+  }
+
+  .gear-labels {
+    display: flex; flex-direction: column;
+    justify-content: space-between;
+    padding: 6px 0;
+  }
+  .g-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 4px 8px; border-radius: 8px;
+    cursor: pointer; transition: all .15s;
+  }
+  .g-code {
+    font-size: 14px; font-weight: 700; color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .g-pct { font-size: 10.5px; color: #AEAEB2; font-weight: 500; }
+  .g-item.active { background: var(--blue-soft); }
+  .g-item.active .g-code { color: var(--blue); }
+  .g-item.active .g-pct { color: var(--blue); }
+  .g-item.park.active { background: var(--red-soft); }
+  .g-item.park.active .g-code,
+  .g-item.park.active .g-pct { color: var(--red); }
+
+  /* Physical Slotted Track + Weighted Shifter Handle */
+  .shift-rail {
+    position: relative;
+    border-radius: 14px;
+    background: #EFEFF4;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.06);
+    touch-action: none;
+  }
+  .shift-slot {
+    position: absolute; top: 16px; bottom: 16px; left: 50%; width: 6px;
+    transform: translateX(-50%); border-radius: 3px;
+    background: #D8D8DF; pointer-events: none;
+  }
+  .shift-notch {
+    position: absolute; left: 50%; width: 12px; height: 2px;
+    transform: translate(-50%, -50%); background: #C7C7CC;
+    border-radius: 1px; pointer-events: none;
+  }
+  .shift-handle {
+    position: absolute; left: 50%; top: 50%;
+    width: 34px; height: 28px; border-radius: 9px;
+    transform: translate(-50%, -50%);
+    background: linear-gradient(180deg, #FFFFFF 0%, #F2F2F7 100%);
+    border: 1px solid rgba(0, 0, 0, 0.10);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16), inset 0 1px 0 #FFFFFF;
+    pointer-events: none;
+    display: flex; align-items: center; justify-content: center;
+    transition: top 140ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .shift-handle.dragging { transition: none; }
+  .shift-handle::after {
+    content: ""; width: 14px; height: 3px; border-radius: 2px;
+    background: var(--blue);
+  }
+  .shift-handle.park::after { background: var(--red); }
 
   /* ===== TAB 2: SCOPE ===== */
-  .card-hdr {
-    display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 12px;
-  }
+  .card-pad { padding: 14px 16px; }
+  .card-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
   .card-title { font-size: 15px; font-weight: 600; color: var(--ink); }
   .ch-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
   .ch-pill {
     display: flex; align-items: center; gap: 5px;
     font-size: 12px; font-weight: 500; padding: 5px 10px;
-    border-radius: 999px; background: var(--fill); color: var(--ink);
-    cursor: pointer; transition: opacity .15s;
+    border-radius: 999px; background: var(--fill); color: var(--ink); cursor: pointer;
   }
   .ch-pill.off { opacity: 0.38; }
   .ch-dot { width: 8px; height: 8px; border-radius: 50%; }
   canvas.scope {
     width: 100%; height: 240px; display: block;
-    background: #FAFAFC; border-radius: 14px;
-    border: 1px solid var(--sep);
+    background: #FAFAFC; border-radius: 14px; border: 1px solid var(--sep);
   }
 
   /* ===== TAB 3: PID ===== */
@@ -290,15 +347,12 @@
   .pid-row input[type=number] {
     width: 100%; background: var(--fill); color: var(--ink);
     border: none; border-radius: 8px; padding: 5px 6px;
-    font-size: 12.5px; font-weight: 600; text-align: right;
-    font-variant-numeric: tabular-nums;
+    font-size: 12.5px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums;
   }
   .pid-row button {
     height: 28px; border-radius: 8px; border: none;
-    background: var(--fill); color: var(--blue);
-    font-size: 15px; font-weight: 600; cursor: pointer;
+    background: var(--fill); color: var(--blue); font-size: 15px; font-weight: 600; cursor: pointer;
   }
-  .pid-row button:active { background: var(--blue-soft); }
 
   /* ===== TAB 4: TERMINAL ===== */
   .log-box {
@@ -313,8 +367,7 @@
   .tx-bar { display: flex; gap: 8px; margin-top: 10px; }
   .tx-bar input {
     flex: 1; background: var(--fill); color: var(--ink);
-    border: none; border-radius: 12px; padding: 9px 12px;
-    font-size: 13px; outline: none;
+    border: none; border-radius: 12px; padding: 9px 12px; font-size: 13px; outline: none;
   }
   .note { font-size: 12px; color: var(--ink-3); line-height: 1.6; }
   code {
@@ -325,7 +378,7 @@
   /* ===== Bottom iOS Tab Bar ===== */
   nav.tabbar {
     display: grid; grid-template-columns: repeat(4, 1fr);
-    background: rgba(255, 255, 255, 0.90);
+    background: rgba(255, 255, 255, 0.92);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
     border-top: 0.5px solid var(--sep);
@@ -335,7 +388,7 @@
   nav.tabbar button {
     border: none; background: transparent; color: var(--ink-3);
     display: flex; flex-direction: column; align-items: center; gap: 3px;
-    padding: 3px 0; cursor: pointer; transition: color .15s;
+    padding: 3px 0; cursor: pointer;
   }
   nav.tabbar button svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   nav.tabbar button span { font-size: 10.5px; font-weight: 500; }
@@ -349,7 +402,7 @@
     <span class="status-dot" id="connDot"></span>
     <div>
       <div class="app-title">MG310</div>
-      <div class="app-sub" id="connText">未连接 · 0 Hz</div>
+      <div class="app-sub" id="connText">未连接</div>
     </div>
   </div>
   <div class="hdr-right">
@@ -360,78 +413,73 @@
 </header>
 
 <main>
-  <!-- ===== TAB 1: DRIVE & LIVE ATTITUDE ANIMATION ===== -->
+  <!-- ===== TAB 1: VEHICLE STAGE + 360° STICK + GEAR SHIFTER ===== -->
   <section class="panel active" id="tab-ctrl">
-    <div class="card att-card">
-      <div class="att-stage">
-        <div class="robot-canvas-wrap">
-          <canvas id="robotAnim" width="304" height="248" style="width:152px;height:124px"></canvas>
-        </div>
-        <div class="att-numbers">
-          <div>
-            <div class="roll-hero">
-              <span class="roll-num" id="mPitch">0.0</span>
-              <span class="roll-deg">°</span>
-            </div>
-            <div class="roll-label">车身倾角 Roll · P <span id="mPitch2">0.0</span>°</div>
+    <div class="card hero-card">
+      <div class="stage-wrap">
+        <canvas id="robotAnim"></canvas>
+        <div class="hud-tl">
+          <div class="roll-big">
+            <span class="roll-num" id="mPitch">0.0</span>
+            <span class="roll-unit">°</span>
           </div>
-          <div class="mini-metrics">
-            <div class="mm"><span class="mm-k">角速度 GX</span><span class="mm-v" id="mGyro">0.0</span></div>
-            <div class="mm"><span class="mm-k">指令</span><span class="mm-v" id="cmdPreview">0, 0</span></div>
-            <div class="mm"><span class="mm-k">左轮 r/s</span><span class="mm-v" id="mVelL">0.00</span></div>
-            <div class="mm"><span class="mm-k">右轮 r/s</span><span class="mm-v" id="mVelR">0.00</span></div>
-          </div>
+          <div class="roll-sub">倾角 Roll · P <span id="mPitch2">0.0</span>°</div>
         </div>
+        <div class="hud-tr">
+          <span class="state-badge" id="stateBadge">2 档 · 60%</span>
+          <span class="gx-mini">GX <span id="mGyro">0.0</span>°/s</span>
+        </div>
+      </div>
+
+      <div class="hero-metrics">
+        <div class="hm"><span class="hm-k">左轮 r/s</span><span class="hm-v" id="mVelL">0.00</span></div>
+        <div class="hm"><span class="hm-k">右轮 r/s</span><span class="hm-v" id="mVelR">0.00</span></div>
+        <div class="hm"><span class="hm-k">油门</span><span class="hm-v" id="mThr">0%</span></div>
+        <div class="hm"><span class="hm-k">转向</span><span class="hm-v" id="mTrn">0%</span></div>
       </div>
     </div>
 
-    <!-- Compact single-line Speed Limit + E-STOP -->
-    <div class="slim-bar">
-      <div class="gear-seg" id="gearBox">
-        <button data-gear="40">40%</button>
-        <button class="active" data-gear="70">70%</button>
-        <button data-gear="100">100%</button>
-      </div>
-      <button class="estop-pill" id="estopBtn">急停</button>
-    </div>
-
-    <!-- Dual Independent Joysticks -->
-    <div class="card sticks-card">
-      <!-- LEFT: DIRECTION (STEER) -->
-      <div class="stick-col">
-        <div class="stick-head">
-          <span class="stick-name">方向</span>
-          <span class="stick-val" id="steerVal">0%</span>
+    <div class="cockpit">
+      <!-- LEFT: 360° Full Directional Joystick -->
+      <div class="card joy-card">
+        <div class="card-top-row">
+          <span class="c-label">方向摇杆</span>
+          <span class="c-val" id="joyStatus">居中</span>
         </div>
-        <div class="pad-well" id="steerWell">
-          <div class="groove-h"><div class="groove-fill" id="steerFill" style="top:0;bottom:0;left:50%;width:0"></div></div>
-          <span class="dir-hint l">左</span>
-          <span class="dir-hint r">右</span>
-          <div class="thumb-knob" id="steerKnob"></div>
+        <div class="joy-well" id="joyWell">
+          <div class="joy-ring-inner"></div>
+          <div class="joy-cross-h"></div>
+          <div class="joy-cross-v"></div>
+          <span class="j-dir t">前</span>
+          <span class="j-dir b">后</span>
+          <span class="j-dir l">左</span>
+          <span class="j-dir r">右</span>
+          <div class="joy-knob" id="joyKnob"></div>
         </div>
-        <div class="stick-sub">左右拖动转向</div>
+        <div class="joy-foot">360° 全向前后左右</div>
       </div>
 
-      <!-- RIGHT: SPEED (THROTTLE) -->
-      <div class="stick-col">
-        <div class="stick-head">
-          <span class="stick-name">速度</span>
-          <span class="stick-val" id="speedVal">0%</span>
+      <!-- RIGHT: Tactile Gear Shifter (S / 3 / 2 / 1 / P) -->
+      <div class="card gear-card">
+        <div class="card-top-row">
+          <span class="c-label">速度档位</span>
+          <span class="c-val" id="gearVal">60%</span>
         </div>
-        <div class="pad-well" id="speedWell">
-          <div class="groove-v"><div class="groove-fill" id="speedFill" style="left:0;right:0;top:50%;height:0"></div></div>
-          <span class="dir-hint t">前</span>
-          <span class="dir-hint b">后</span>
-          <div class="thumb-knob" id="speedKnob"></div>
+        <div class="shifter-area">
+          <div class="gear-labels" id="gearLabels"></div>
+          <div class="shift-rail" id="shiftRail">
+            <div class="shift-slot"></div>
+            <div class="shift-handle" id="shiftHandle"></div>
+          </div>
         </div>
-        <div class="stick-sub">上下拖动前进/后退</div>
+        <div class="joy-foot" style="text-align:center">拖拉或点选挂挡 · P 急停</div>
       </div>
     </div>
   </section>
 
   <!-- ===== TAB 2: OSCILLOSCOPE ===== -->
   <section class="panel scrollable" id="tab-chart">
-    <div class="card">
+    <div class="card card-pad">
       <div class="card-hdr">
         <span class="card-title">实时波形</span>
         <div style="display:flex;gap:6px">
@@ -446,7 +494,7 @@
 
   <!-- ===== TAB 3: PID TUNER ===== -->
   <section class="panel scrollable" id="tab-pid">
-    <div class="card" style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px">
+    <div class="card card-pad" style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px">
       <span class="card-title">PID 在线调参</span>
       <div style="display:flex;gap:6px">
         <button class="ios-btn ghost" id="readPidBtn">读取车端</button>
@@ -458,7 +506,7 @@
 
   <!-- ===== TAB 4: TERMINAL ===== -->
   <section class="panel scrollable" id="tab-term">
-    <div class="card">
+    <div class="card card-pad">
       <div class="card-hdr">
         <span class="card-title">串口日志</span>
         <button class="ios-btn ghost" id="clearLogBtn">清空</button>
@@ -470,7 +518,7 @@
       </div>
     </div>
 
-    <div class="card">
+    <div class="card card-pad">
       <div class="card-hdr" style="margin-bottom:8px">
         <span class="card-title">BLE 设置</span>
       </div>
@@ -484,7 +532,6 @@
   </section>
 </main>
 
-<!-- iOS Bottom Tab Bar -->
 <nav class="tabbar">
   <button class="active" data-tab="ctrl">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>
@@ -506,13 +553,22 @@
 
 <script>
 (() => {
+  const GEARS = [
+    { code: 'S', label: '100%', pct: 100, park: false },
+    { code: '3', label: '80%',  pct: 80,  park: false },
+    { code: '2', label: '60%',  pct: 60,  park: false },
+    { code: '1', label: '40%',  pct: 40,  park: false },
+    { code: 'P', label: '急停', pct: 0,   park: true  },
+  ];
+
   const state = {
     connected: false,
     simMode: false,
+    gearIdx: 2, // Default: 2 档 (60%)
     estop: false,
-    maxSpeed: 70,
-    throttle: 0, // Right stick (-100..+100)
-    turn: 0,     // Left stick  (-100..+100)
+    maxSpeed: 60,
+    throttle: 0,
+    turn: 0,
     telemetry: { pitch: 0, gyro: 0, velL: 0, velR: 0, volt: 0 },
     rxCount: 0,
     hz: 0,
@@ -526,10 +582,10 @@
   };
 
   const CHANNELS = [
-    { key: 'pitch', label: 'Roll',  color: '#007AFF', on: true,  data: [] },
-    { key: 'gyro',  label: 'GX',    color: '#AF52DE', on: true,  data: [] },
-    { key: 'velL',  label: '左轮',   color: '#34C759', on: true,  data: [] },
-    { key: 'velR',  label: '右轮',   color: '#FF9500', on: false, data: [] },
+    { key: 'pitch', label: 'Roll', color: '#007AFF', on: true,  data: [] },
+    { key: 'gyro',  label: 'GX',   color: '#AF52DE', on: true,  data: [] },
+    { key: 'velL',  label: '左轮',  color: '#34C759', on: true,  data: [] },
+    { key: 'velR',  label: '右轮',  color: '#FF9500', on: false, data: [] },
   ];
   const MAX_POINTS = 200;
 
@@ -575,139 +631,200 @@
     });
   });
 
-  // ===== Smooth 60fps Live Balancing Robot Animation =====
+  // ===== Full-Width 60fps Live Vehicle Stage (Scrolling Road + Large Robot + Wheel Spokes) =====
   const animCanvas = $('robotAnim');
-  const animCtx = animCanvas.getContext('2d');
-  let visRoll = 0, wheelAngle = 0, lastFrameTime = performance.now();
+  const ctx = animCanvas.getContext('2d');
+  let visRoll = 0, wheelAngle = 0, roadOffset = 0, lastTs = performance.now();
 
-  function renderRobotAnim(now) {
-    const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
-    lastFrameTime = now;
+  function renderStage(now) {
+    const dt = Math.min(0.05, (now - lastTs) / 1000);
+    lastTs = now;
 
-    // Smoothly interpolate visual roll & spin wheel from real wheel velocity
     const targetRoll = state.telemetry.pitch;
     visRoll += (targetRoll - visRoll) * Math.min(1, dt * 16);
     const avgVel = 0.5 * (state.telemetry.velL + state.telemetry.velR);
     wheelAngle += avgVel * Math.PI * 2 * dt;
+    roadOffset = (roadOffset + avgVel * 68 * dt) % 28;
 
-    const dpr = window.devicePixelRatio || 2;
-    const w = 152, h = 124;
-    if (animCanvas.width !== Math.round(w * dpr) || animCanvas.height !== Math.round(h * dpr)) {
-      animCanvas.width = Math.round(w * dpr);
-      animCanvas.height = Math.round(h * dpr);
+    const rect = animCanvas.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      const dpr = window.devicePixelRatio || 2;
+      if (animCanvas.width !== Math.round(rect.width * dpr) || animCanvas.height !== Math.round(rect.height * dpr)) {
+        animCanvas.width = Math.round(rect.width * dpr);
+        animCanvas.height = Math.round(rect.height * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const w = rect.width, h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w * 0.5, wheelY = h - 42, wheelR = 23;
+      const groundY = wheelY + wheelR + 1;
+
+      // Subtle ground plane + scrolling road ticks
+      ctx.strokeStyle = '#D1D1D6';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(16, groundY);
+      ctx.lineTo(w - 16, groundY);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(142, 142, 147, 0.28)';
+      ctx.lineWidth = 1.5;
+      for (let x = 24 - roadOffset; x < w - 24; x += 28) {
+        if (x < 18 || x > w - 18) continue;
+        ctx.beginPath();
+        ctx.moveTo(x, groundY + 4);
+        ctx.lineTo(x + 10, groundY + 4);
+        ctx.stroke();
+      }
+
+      // Soft contact shadow under wheel
+      const gradShadow = ctx.createRadialGradient(cx, groundY, 2, cx, groundY, 44);
+      gradShadow.addColorStop(0, 'rgba(0, 0, 0, 0.14)');
+      gradShadow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = gradShadow;
+      ctx.beginPath();
+      ctx.ellipse(cx, groundY, 44, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Graduated precision angle arc (-45..+45 deg)
+      const arcR = 96;
+      ctx.strokeStyle = '#E5E5EA';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(cx, wheelY, arcR, -Math.PI * 0.76, -Math.PI * 0.24);
+      ctx.stroke();
+
+      // Tick marks along arc every 15 deg
+      ctx.strokeStyle = '#C7C7CC';
+      ctx.lineWidth = 1.2;
+      for (let deg = -45; deg <= 45; deg += 15) {
+        const a = -Math.PI / 2 + deg * Math.PI / 180;
+        const r1 = deg === 0 ? arcR - 6 : arcR - 4;
+        const r2 = deg === 0 ? arcR + 6 : arcR + 3;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * r1, wheelY + Math.sin(a) * r1);
+        ctx.lineTo(cx + Math.cos(a) * r2, wheelY + Math.sin(a) * r2);
+        ctx.stroke();
+      }
+
+      const clampedDeg = Math.max(-52, Math.min(52, visRoll));
+      const rad = clampedDeg * Math.PI / 180;
+      const danger = Math.abs(visRoll) > 35 || state.estop;
+      const accent = danger ? '#FF3B30' : '#007AFF';
+
+      // Active arc fill
+      if (Math.abs(rad) > 0.008) {
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(cx, wheelY, arcR, -Math.PI / 2, -Math.PI / 2 + rad, rad < 0);
+        ctx.stroke();
+      }
+
+      // ===== Detailed 2-Deck Balancing Robot Body =====
+      ctx.save();
+      ctx.translate(cx, wheelY);
+      ctx.rotate(rad);
+
+      // Lower chassis pillar
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = '#2C2C2E';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-16, -82, 32, 72, 9);
+      ctx.fill();
+      ctx.stroke();
+
+      // Upper battery & MCU deck highlight
+      ctx.fillStyle = danger ? 'rgba(255,59,48,0.14)' : 'rgba(0,122,255,0.12)';
+      ctx.beginPath();
+      ctx.roundRect(-12, -77, 24, 22, 5);
+      ctx.fill();
+
+      // Middle PCB horizontal shelf line
+      ctx.strokeStyle = '#D1D1D6';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-13, -46);
+      ctx.lineTo(13, -46);
+      ctx.stroke();
+
+      // Status LED dot on top deck
+      ctx.fillStyle = state.estop ? '#FF3B30' : (state.connected || state.simMode ? '#34C759' : '#AEAEB2');
+      ctx.beginPath();
+      ctx.arc(0, -66, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Center of gravity crosshair
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      ctx.arc(0, -32, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Top pointer needle to arc
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, -82);
+      ctx.lineTo(0, -arcR - 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // ===== Rotating Wheel with Tire & 5 Spokes =====
+      ctx.save();
+      ctx.translate(cx, wheelY);
+      ctx.rotate(wheelAngle);
+
+      // Outer rubber tire
+      ctx.fillStyle = '#2C2C2E';
+      ctx.beginPath();
+      ctx.arc(0, 0, wheelR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Inner alloy rim
+      ctx.fillStyle = '#F7F8FB';
+      ctx.beginPath();
+      ctx.arc(0, 0, wheelR - 5.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 5 alloy spokes
+      ctx.strokeStyle = '#8E8E93';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 5; i++) {
+        const a = (i * Math.PI * 2) / 5;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * 4, Math.sin(a) * 4);
+        ctx.lineTo(Math.cos(a) * (wheelR - 6), Math.sin(a) * (wheelR - 6));
+        ctx.stroke();
+      }
+
+      // Center hub
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Direction motion chevron if moving
+      if (Math.abs(avgVel) > 0.12) {
+        const dir = avgVel > 0 ? 1 : -1;
+        const ax = cx + dir * 48, ay = wheelY;
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(ax - dir * 5, ay - 5);
+        ctx.lineTo(ax, ay);
+        ctx.lineTo(ax - dir * 5, ay + 5);
+        ctx.stroke();
+      }
     }
-    animCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    animCtx.clearRect(0, 0, w, h);
-
-    const cx = w / 2, wheelY = 92, wheelR = 16;
-
-    // Subtle ground line
-    animCtx.strokeStyle = '#D1D1D6';
-    animCtx.lineWidth = 1.5;
-    animCtx.beginPath();
-    animCtx.moveTo(16, wheelY + wheelR + 1);
-    animCtx.lineTo(w - 16, wheelY + wheelR + 1);
-    animCtx.stroke();
-
-    // Graduated angle arc (-45..+45 deg)
-    const arcR = 64;
-    animCtx.strokeStyle = '#E5E5EA';
-    animCtx.lineWidth = 2;
-    animCtx.beginPath();
-    animCtx.arc(cx, wheelY, arcR, -Math.PI * 0.78, -Math.PI * 0.22);
-    animCtx.stroke();
-
-    // Center upright reference tick
-    animCtx.strokeStyle = '#C7C7CC';
-    animCtx.lineWidth = 1.2;
-    animCtx.setLineDash([2.5, 2.5]);
-    animCtx.beginPath();
-    animCtx.moveTo(cx, wheelY - 14);
-    animCtx.lineTo(cx, wheelY - arcR - 6);
-    animCtx.stroke();
-    animCtx.setLineDash([]);
-
-    // Active tilt arc highlight
-    const clampedDeg = Math.max(-50, Math.min(50, visRoll));
-    const rad = clampedDeg * Math.PI / 180;
-    const danger = Math.abs(visRoll) > 35 || state.estop;
-    const accent = danger ? '#FF3B30' : '#007AFF';
-
-    if (Math.abs(rad) > 0.01) {
-      animCtx.strokeStyle = accent;
-      animCtx.lineWidth = 2.5;
-      animCtx.beginPath();
-      animCtx.arc(cx, wheelY, arcR, -Math.PI / 2, -Math.PI / 2 + rad, rad < 0);
-      animCtx.stroke();
-    }
-
-    // Tilting Robot Body
-    animCtx.save();
-    animCtx.translate(cx, wheelY);
-    animCtx.rotate(rad);
-
-    // Chassis body (rounded capsule)
-    animCtx.fillStyle = '#FFFFFF';
-    animCtx.strokeStyle = accent;
-    animCtx.lineWidth = 2;
-    animCtx.beginPath();
-    animCtx.roundRect(-12, -56, 24, 48, 7);
-    animCtx.fill();
-    animCtx.stroke();
-
-    // Top deck / battery pack accent
-    animCtx.fillStyle = danger ? 'rgba(255,59,48,0.16)' : 'rgba(0,122,255,0.12)';
-    animCtx.beginPath();
-    animCtx.roundRect(-9, -52, 18, 12, 4);
-    animCtx.fill();
-
-    // Center-of-mass dot
-    animCtx.fillStyle = accent;
-    animCtx.beginPath();
-    animCtx.arc(0, -30, 3, 0, Math.PI * 2);
-    animCtx.fill();
-
-    // Top pointer needle touching arc
-    animCtx.strokeStyle = accent;
-    animCtx.lineWidth = 1.8;
-    animCtx.beginPath();
-    animCtx.moveTo(0, -56);
-    animCtx.lineTo(0, -arcR - 2);
-    animCtx.stroke();
-    animCtx.restore();
-
-    // Rotating Wheel
-    animCtx.save();
-    animCtx.translate(cx, wheelY);
-    animCtx.rotate(wheelAngle);
-
-    animCtx.fillStyle = '#FFFFFF';
-    animCtx.strokeStyle = '#3A3A3C';
-    animCtx.lineWidth = 3;
-    animCtx.beginPath();
-    animCtx.arc(0, 0, wheelR, 0, Math.PI * 2);
-    animCtx.fill();
-    animCtx.stroke();
-
-    // Wheel spokes (so user sees wheel rotation live!)
-    animCtx.strokeStyle = '#AEAEB2';
-    animCtx.lineWidth = 1.4;
-    for (let i = 0; i < 4; i++) {
-      const a = (i * Math.PI) / 2;
-      animCtx.beginPath();
-      animCtx.moveTo(Math.cos(a) * 4, Math.sin(a) * 4);
-      animCtx.lineTo(Math.cos(a) * (wheelR - 3), Math.sin(a) * (wheelR - 3));
-      animCtx.stroke();
-    }
-    animCtx.fillStyle = accent;
-    animCtx.beginPath();
-    animCtx.arc(0, 0, 3.5, 0, Math.PI * 2);
-    animCtx.fill();
-    animCtx.restore();
-
-    requestAnimationFrame(renderRobotAnim);
+    requestAnimationFrame(renderStage);
   }
-  requestAnimationFrame(renderRobotAnim);
+  requestAnimationFrame(renderStage);
 
   // ===== BLE Connection =====
   const COMMON_SERVICES = [
@@ -897,10 +1014,41 @@
     updateConnUI();
   }, 1000);
 
-  // ===== Dual Multi-Touch Sticks (Mobile-Safe, Zero Page Scroll) =====
-  let lastCtrlSend = 0;
-  function pushControl(force = false) {
-    $('cmdPreview').textContent = `${state.throttle}, ${state.turn}`;
+  // ===== LEFT: 360° Full Omnidirectional Joystick (前后左右) =====
+  const joyWell = $('joyWell'), joyKnob = $('joyKnob'), joyStatus = $('joyStatus');
+  let joyPtrId = null, lastCtrlSend = 0, curNx = 0, curNy = 0;
+
+  joyWell.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
+  joyWell.addEventListener('touchmove',  e => e.preventDefault(), { passive: false });
+
+  function updateJoy(nx, ny, force = false) {
+    curNx = nx; curNy = ny;
+    const w = joyWell.clientWidth || 168;
+    const h = joyWell.clientHeight || 168;
+    const maxR = Math.min(w, h) / 2 - 30;
+    joyKnob.style.left = `${w / 2 + nx * maxR}px`;
+    joyKnob.style.top  = `${h / 2 - ny * maxR}px`;
+
+    const dead = 0.08;
+    const ex = Math.abs(nx) < dead ? 0 : nx;
+    const ey = Math.abs(ny) < dead ? 0 : ny;
+
+    state.throttle = state.estop ? 0 : Math.round(ey * state.maxSpeed);
+    state.turn     = state.estop ? 0 : Math.round(ex * state.maxSpeed);
+
+    $('mThr').textContent = `${state.throttle}%`;
+    $('mTrn').textContent = `${state.turn}%`;
+
+    if (state.estop) {
+      joyStatus.textContent = 'P档锁定';
+    } else if (state.throttle === 0 && state.turn === 0) {
+      joyStatus.textContent = '居中';
+    } else {
+      const d1 = state.throttle > 0 ? '前' : (state.throttle < 0 ? '后' : '');
+      const d2 = state.turn > 0 ? '右' : (state.turn < 0 ? '左' : '');
+      joyStatus.textContent = `${d1}${d2} ${Math.max(Math.abs(state.throttle), Math.abs(state.turn))}%`;
+    }
+
     const now = performance.now();
     if (force || now - lastCtrlSend >= 45) {
       lastCtrlSend = now;
@@ -908,106 +1056,144 @@
     }
   }
 
-  function setupStick(wellEl, knobEl, valEl, fillEl, axis) {
-    let ptrId = null;
-
-    // Prevent browser scroll/pull-to-refresh on vertical drag
-    wellEl.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
-    wellEl.addEventListener('touchmove',  e => e.preventDefault(), { passive: false });
-
-    function applyNorm(norm, force = false) {
-      const dead = 0.06;
-      const eff = Math.abs(norm) < dead ? 0 : norm;
-      const pct = Math.round(eff * state.maxSpeed);
-
-      const w = wellEl.clientWidth || 146;
-      const h = wellEl.clientHeight || 146;
-      const maxTravel = Math.min(w, h) / 2 - 28;
-
-      if (axis === 'x') {
-        knobEl.style.left = `${w / 2 + norm * maxTravel}px`;
-        knobEl.style.top  = `${h / 2}px`;
-        fillEl.style.left  = norm >= 0 ? '50%' : `${50 + norm * 50}%`;
-        fillEl.style.width = `${Math.abs(norm) * 50}%`;
-        state.turn = pct;
-        valEl.textContent = pct === 0 ? '0%' : (pct > 0 ? `右 ${pct}%` : `左 ${-pct}%`);
-      } else {
-        knobEl.style.left = `${w / 2}px`;
-        knobEl.style.top  = `${h / 2 - norm * maxTravel}px`;
-        fillEl.style.top    = norm >= 0 ? `${50 - norm * 50}%` : '50%';
-        fillEl.style.height = `${Math.abs(norm) * 50}%`;
-        state.throttle = pct;
-        valEl.textContent = pct === 0 ? '0%' : (pct > 0 ? `前 ${pct}%` : `后 ${-pct}%`);
-      }
-      pushControl(force);
-    }
-
-    function moveFromEvent(e) {
-      const rect = wellEl.getBoundingClientRect();
-      const maxTravel = Math.min(rect.width, rect.height) / 2 - 28;
-      let raw = axis === 'x'
-        ? (e.clientX - (rect.left + rect.width / 2)) / maxTravel
-        : ((rect.top + rect.height / 2) - e.clientY) / maxTravel;
-      raw = Math.max(-1, Math.min(1, raw));
-      applyNorm(raw, false);
-    }
-
-    wellEl.addEventListener('pointerdown', e => {
-      if (state.estop) return;
-      e.preventDefault();
-      ptrId = e.pointerId;
-      wellEl.setPointerCapture(e.pointerId);
-      knobEl.classList.add('active');
-      moveFromEvent(e);
-    });
-    wellEl.addEventListener('pointermove', e => {
-      if (e.pointerId !== ptrId) return;
-      e.preventDefault();
-      moveFromEvent(e);
-    });
-    function release(e) {
-      if (e.pointerId !== ptrId) return;
-      ptrId = null;
-      knobEl.classList.remove('active');
-      applyNorm(0, true);
-    }
-    wellEl.addEventListener('pointerup', release);
-    wellEl.addEventListener('pointercancel', release);
-
-    return {
-      isActive: () => ptrId !== null,
-      reset: () => { ptrId = null; knobEl.classList.remove('active'); applyNorm(0, false); },
-    };
+  function handleJoyEvt(e) {
+    const rect = joyWell.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const maxR = Math.min(rect.width, rect.height) / 2 - 30;
+    let dx = e.clientX - cx;
+    let dy = cy - e.clientY;
+    const dist = Math.hypot(dx, dy);
+    if (dist > maxR) { dx = dx / dist * maxR; dy = dy / dist * maxR; }
+    updateJoy(dx / maxR, dy / maxR, false);
   }
 
-  const steerStick = setupStick($('steerWell'), $('steerKnob'), $('steerVal'), $('steerFill'), 'x');
-  const speedStick = setupStick($('speedWell'), $('speedKnob'), $('speedVal'), $('speedFill'), 'y');
+  joyWell.addEventListener('pointerdown', e => {
+    if (state.estop) return;
+    e.preventDefault();
+    joyPtrId = e.pointerId;
+    joyWell.setPointerCapture(e.pointerId);
+    joyKnob.classList.add('active');
+    handleJoyEvt(e);
+  });
+  joyWell.addEventListener('pointermove', e => {
+    if (e.pointerId !== joyPtrId) return;
+    e.preventDefault();
+    handleJoyEvt(e);
+  });
+  function releaseJoy(e) {
+    if (e.pointerId !== joyPtrId) return;
+    joyPtrId = null;
+    joyKnob.classList.remove('active');
+    updateJoy(0, 0, true);
+  }
+  joyWell.addEventListener('pointerup', releaseJoy);
+  joyWell.addEventListener('pointercancel', releaseJoy);
 
-  // Speed Gear
-  $('gearBox').querySelectorAll('button').forEach(btn => {
-    btn.addEventListener('click', () => {
-      $('gearBox').querySelectorAll('button').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      state.maxSpeed = Number(btn.dataset.gear);
+  // ===== RIGHT: Automotive Gear Shifter (S / 3 / 2 / 1 / P) =====
+  const gearLabels = $('gearLabels');
+  const shiftRail = $('shiftRail');
+  const shiftHandle = $('shiftHandle');
+  const stateBadge = $('stateBadge');
+
+  // Build gear label list + notch ticks on rail
+  GEARS.forEach((g, i) => {
+    const item = document.createElement('div');
+    item.className = 'g-item' + (g.park ? ' park' : '');
+    item.dataset.idx = i;
+    item.innerHTML = `<span class="g-code">${g.code}</span><span class="g-pct">${g.label}</span>`;
+    item.addEventListener('click', () => setGear(i, true));
+    gearLabels.appendChild(item);
+
+    const notch = document.createElement('div');
+    notch.className = 'shift-notch';
+    const pctPos = 12 + (i / (GEARS.length - 1)) * 76;
+    notch.style.top = `${pctPos}%`;
+    shiftRail.insertBefore(notch, shiftHandle);
+  });
+
+  function setGear(idx, sendEstop = true) {
+    idx = Math.max(0, Math.min(GEARS.length - 1, idx));
+    const prevPark = state.estop;
+    state.gearIdx = idx;
+    const g = GEARS[idx];
+    state.maxSpeed = g.pct;
+    state.estop = g.park;
+
+    // Update rail handle position
+    const pctPos = 12 + (idx / (GEARS.length - 1)) * 76;
+    shiftHandle.style.top = `${pctPos}%`;
+    shiftHandle.classList.toggle('park', g.park);
+
+    // Update labels & badge
+    gearLabels.querySelectorAll('.g-item').forEach((el, i) => {
+      el.classList.toggle('active', i === idx);
     });
-  });
+    $('gearVal').textContent = g.park ? 'P 急停' : `${g.code}档 ${g.pct}%`;
+    $('gearVal').style.color = g.park ? 'var(--red)' : 'var(--blue)';
+    stateBadge.textContent = g.park ? 'P 档 · 急停锁定' : `${g.code} 档 · 限速 ${g.pct}%`;
+    stateBadge.className = 'state-badge' + (g.park ? ' park' : '');
+    joyWell.classList.toggle('locked', g.park);
 
-  // Compact E-STOP
-  const estopBtn = $('estopBtn');
-  estopBtn.addEventListener('click', () => {
-    state.estop = !state.estop;
-    estopBtn.classList.toggle('engaged', state.estop);
-    estopBtn.textContent = state.estop ? '已急停' : '急停';
-    if (state.estop) {
-      steerStick.reset();
-      speedStick.reset();
-      sendLine('E:1');
-    } else {
-      sendLine('E:0');
+    if (sendEstop && prevPark !== g.park) {
+      if (g.park) {
+        joyPtrId = null;
+        joyKnob.classList.remove('active');
+        updateJoy(0, 0, false);
+        sendLine('E:1');
+      } else {
+        sendLine('E:0');
+      }
+    } else if (joyPtrId !== null) {
+      // Live re-scale speed if shifting while holding stick!
+      updateJoy(curNx, curNy, true);
     }
-  });
+  }
 
-  // Oscilloscope
+  // Draggable vertical shifter handle
+  let shiftPtrId = null;
+  shiftRail.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
+  shiftRail.addEventListener('touchmove',  e => e.preventDefault(), { passive: false });
+
+  function handleShiftDrag(e) {
+    const rect = shiftRail.getBoundingClientRect();
+    const topPad = rect.height * 0.12;
+    const span = rect.height * 0.76;
+    const norm = Math.max(0, Math.min(1, (e.clientY - (rect.top + topPad)) / span));
+    shiftHandle.style.top = `${12 + norm * 76}%`;
+    const nearest = Math.round(norm * (GEARS.length - 1));
+    if (nearest !== state.gearIdx) {
+      // Live gear detent switch
+      setGear(nearest, true);
+      // Keep visual handle following finger while dragging
+      shiftHandle.style.top = `${12 + norm * 76}%`;
+    }
+  }
+
+  shiftRail.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    shiftPtrId = e.pointerId;
+    shiftRail.setPointerCapture(e.pointerId);
+    shiftHandle.classList.add('dragging');
+    handleShiftDrag(e);
+  });
+  shiftRail.addEventListener('pointermove', e => {
+    if (e.pointerId !== shiftPtrId) return;
+    e.preventDefault();
+    handleShiftDrag(e);
+  });
+  function releaseShift(e) {
+    if (e.pointerId !== shiftPtrId) return;
+    shiftPtrId = null;
+    shiftHandle.classList.remove('dragging');
+    setGear(state.gearIdx, false); // Snap cleanly to detent
+  }
+  shiftRail.addEventListener('pointerup', releaseShift);
+  shiftRail.addEventListener('pointercancel', releaseShift);
+
+  setGear(2, false); // Initialize at 2档 (60%)
+
+  // ===== Oscilloscope =====
   const chToggles = $('chToggles');
   CHANNELS.forEach(ch => {
     const pill = document.createElement('div');
@@ -1039,58 +1225,58 @@
       canvas.width = Math.round(rect.width * dpr);
       canvas.height = Math.round(rect.height * dpr);
     }
-    const ctx = canvas.getContext('2d');
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const ctx2 = canvas.getContext('2d');
+    ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
     const w = rect.width, h = rect.height;
 
-    ctx.fillStyle = '#FAFAFC';
-    ctx.fillRect(0, 0, w, h);
+    ctx2.fillStyle = '#FAFAFC';
+    ctx2.fillRect(0, 0, w, h);
 
-    ctx.strokeStyle = '#EFEFF4';
-    ctx.lineWidth = 1;
+    ctx2.strokeStyle = '#EFEFF4';
+    ctx2.lineWidth = 1;
     for (let i = 1; i < 4; i++) {
       const y = (h / 4) * i;
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      ctx2.beginPath(); ctx2.moveTo(0, y); ctx2.lineTo(w, y); ctx2.stroke();
     }
-    ctx.strokeStyle = '#D1D1D6';
-    ctx.setLineDash([3, 3]);
-    ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
-    ctx.setLineDash([]);
+    ctx2.strokeStyle = '#D1D1D6';
+    ctx2.setLineDash([3, 3]);
+    ctx2.beginPath(); ctx2.moveTo(0, h / 2); ctx2.lineTo(w, h / 2); ctx2.stroke();
+    ctx2.setLineDash([]);
 
     const active = CHANNELS.filter(c => c.on);
     let maxAbs = 10;
     active.forEach(ch => { for (const v of ch.data) if (Math.abs(v) > maxAbs) maxAbs = Math.abs(v); });
     maxAbs = Math.ceil(maxAbs * 1.15);
 
-    ctx.fillStyle = '#8E8E93';
-    ctx.font = '500 10px ui-monospace, monospace';
-    ctx.fillText(`+${maxAbs}`, 6, 13);
-    ctx.fillText(`-${maxAbs}`, 6, h - 5);
+    ctx2.fillStyle = '#8E8E93';
+    ctx2.font = '500 10px ui-monospace, monospace';
+    ctx2.fillText(`+${maxAbs}`, 6, 13);
+    ctx2.fillText(`-${maxAbs}`, 6, h - 5);
 
     active.forEach(ch => {
       if (ch.data.length < 2) return;
-      ctx.strokeStyle = ch.color;
-      ctx.lineWidth = 2;
-      ctx.lineJoin = 'round';
-      ctx.beginPath();
+      ctx2.strokeStyle = ch.color;
+      ctx2.lineWidth = 2;
+      ctx2.lineJoin = 'round';
+      ctx2.beginPath();
       const stepX = w / (MAX_POINTS - 1);
       const offset = MAX_POINTS - ch.data.length;
       ch.data.forEach((v, idx) => {
         const x = (idx + offset) * stepX;
         const y = h / 2 - (v / maxAbs) * (h / 2 - 8);
-        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        if (idx === 0) ctx2.moveTo(x, y); else ctx2.lineTo(x, y);
       });
-      ctx.stroke();
+      ctx2.stroke();
     });
   }
 
-  // PID UI
+  // ===== PID UI =====
   const pidContainer = $('pidContainer');
   function buildPidUI() {
     pidContainer.innerHTML = '';
     PID_CONFIG.forEach(cfg => {
       const card = document.createElement('div');
-      card.className = 'card';
+      card.className = 'card card-pad';
       card.innerHTML = `
         <div class="card-hdr" style="margin-bottom:6px">
           <span class="card-title">${cfg.name}</span>
@@ -1171,8 +1357,8 @@
         const target = state.estop ? 32 : (-2.1 + state.throttle * 0.14);
         simGyro += ((target - simRoll) * 18 - simGyro * 3.2 + (Math.random() - 0.5) * 3) * 0.05;
         simRoll += simGyro * 0.05;
-        simVel += ((state.estop ? 0 : state.throttle * 0.022) - simVel) * 0.16;
-        const diff = state.estop ? 0 : state.turn * 0.008;
+        simVel += ((state.estop ? 0 : state.throttle * 0.025) - simVel) * 0.16;
+        const diff = state.estop ? 0 : state.turn * 0.010;
         $('mPitch2').textContent = (simRoll * 0.15).toFixed(1);
         updateTelemetry(simRoll, simGyro, simVel + diff, simVel - diff, 11.45 - 0.04 * Math.abs(state.throttle / 100));
       }, 50);
@@ -1183,10 +1369,8 @@
   }
   simBtn.addEventListener('click', toggleSim);
 
-  // Never reset an active stick when mobile browser address bar resizes!
   window.addEventListener('resize', () => {
-    if (!steerStick.isActive()) steerStick.reset();
-    if (!speedStick.isActive()) speedStick.reset();
+    if (joyPtrId === null) updateJoy(0, 0, false);
     if ($('tab-chart').classList.contains('active')) drawScope();
   });
 })();

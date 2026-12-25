@@ -100,18 +100,18 @@
     box-shadow: var(--shadow);
   }
 
-  /* ===== HERO VEHICLE STAGE (Large, Rich, Alive) ===== */
+  /* ===== HERO VEHICLE STAGE (Large 3D Viewport, ~52% of screen) ===== */
   .hero-card {
     position: relative;
     overflow: hidden;
     display: flex; flex-direction: column;
-    flex: 0 0 auto;
+    flex: 1.25; min-height: 260px;
   }
 
   .stage-wrap {
     position: relative;
     width: 100%;
-    height: 212px;
+    flex: 1; min-height: 220px;
     background: linear-gradient(180deg, #FFFFFF 0%, #F4F6FA 74%, #EAECEF 100%);
     touch-action: none;
   }
@@ -186,9 +186,9 @@
   .hm-k { font-size: 10.5px; color: var(--ink-3); }
   .hm-v { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
 
-  /* ===== COCKPIT DECK: Left 360° Joystick + Right Gear Shifter ===== */
+  /* ===== COCKPIT DECK: Compact ergonomic height so 3D stage shines ===== */
   .cockpit {
-    flex: 1; min-height: 215px;
+    flex: 0 0 auto; height: 220px;
     display: grid;
     grid-template-columns: 1.55fr 1fr;
     gap: 10px;
@@ -196,7 +196,7 @@
 
   /* Left: 360° Omnidirectional Stick */
   .joy-card {
-    padding: 12px 14px;
+    padding: 10px 12px;
     display: flex; flex-direction: column;
     align-items: center; justify-content: space-between;
   }
@@ -207,7 +207,7 @@
   .c-val { font-size: 11.5px; font-weight: 600; color: var(--blue); font-variant-numeric: tabular-nums; }
 
   .joy-well {
-    width: 168px; height: 168px; max-width: 100%; aspect-ratio: 1 / 1;
+    width: 152px; height: 152px; max-width: 100%; aspect-ratio: 1 / 1;
     border-radius: 50%;
     background: radial-gradient(circle at 50% 45%, #F9F9FB 0%, #EFEFF4 78%, #E6E6EC 100%);
     border: 1px solid rgba(0, 0, 0, 0.05);
@@ -668,10 +668,10 @@
   let visRoll = 0, wheelAngleL = 0, wheelAngleR = 0, roadZ = 0, lastTs = performance.now();
 
   const CAM_PRESETS = {
-    iso:  { yaw: -0.62, pitch: 0.36, dist: 5.4 }, // 3D 斜45°
-    side: { yaw: -1.57, pitch: 0.10, dist: 5.1 }, // 侧视（最直观观察倾角）
-    rear: { yaw:  0.00, pitch: 0.30, dist: 5.2 }, // 后视追尾视角
-    top:  { yaw: -0.35, pitch: 1.18, dist: 5.6 }, // 俯视
+    iso:  { yaw: -0.62, pitch: 0.34, dist: 5.5 }, // 3D 斜45°
+    side: { yaw: -1.57, pitch: 0.12, dist: 5.4 }, // 侧视（最直观观察倾角）
+    rear: { yaw:  0.00, pitch: 0.28, dist: 5.4 }, // 后视追尾视角
+    top:  { yaw: -0.35, pitch: 1.15, dist: 5.8 }, // 俯视
   };
   const cam = { ...CAM_PRESETS.iso, tYaw: CAM_PRESETS.iso.yaw, tPitch: CAM_PRESETS.iso.pitch, tDist: CAM_PRESETS.iso.dist };
 
@@ -712,19 +712,20 @@
     return [p[0], p[1] * c - p[2] * s, p[1] * s + p[2] * c];
   }
   function toCam(p) {
-    // Rotate world around Y by -cam.yaw, then X by -cam.pitch
+    // Orbit around robot vertical center (y = 0.78) so full robot stays framed from every angle
+    const px = p[0], py = p[1] - 0.78, pz = p[2];
     const cy = Math.cos(-cam.yaw), sy = Math.sin(-cam.yaw);
-    const x1 = p[0] * cy + p[2] * sy;
-    const z1 = -p[0] * sy + p[2] * cy;
+    const x1 = px * cy + pz * sy;
+    const z1 = -px * sy + pz * cy;
     const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
-    const y2 = p[1] * cp - z1 * sp;
-    const z2 = p[1] * sp + z1 * cp;
+    const y2 = py * cp - z1 * sp;
+    const z2 = py * sp + z1 * cp;
     return [x1, y2, z2 + cam.dist];
   }
   function project(cp, w, h, fov) {
     const z = Math.max(0.5, cp[2]);
     const scale = fov / z;
-    return [w * 0.5 + cp[0] * scale, h * 0.60 - cp[1] * scale, z];
+    return [w * 0.5 + cp[0] * scale, h * 0.52 - cp[1] * scale, z];
   }
 
   function shadeColor(rgb, light) {
@@ -803,7 +804,7 @@
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const w = rect.width, h = rect.height;
-      const fov = Math.min(w, h) * 2.15;
+      const fov = Math.min(w, h) * 1.52;
       ctx.clearRect(0, 0, w, h);
 
       // 1. 3D Perspective Ground Grid (scrolls along Z with robot speed!)

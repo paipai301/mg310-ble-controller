@@ -3,533 +3,440 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<meta name="theme-color" content="#eceae4" />
-<title>MG310 // 控制器</title>
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#F2F2F7" />
+<title>MG310 平衡车</title>
 <style>
   :root {
-    --chassis: #eceae4;
-    --recess: #e1ded6;
-    --panel: #f7f6f2;
-    --panel-hi: #ffffff;
-    --line: #d4d0c7;
-    --line-strong: #b8b3a8;
-    --ink: #161614;
-    --ink-2: #5c5850;
-    --ink-3: #8f8a80;
-    --orange: #e6481f;
-    --orange-tint: rgba(230, 72, 31, 0.10);
-    --green: #1b8a5a;
-    --amber: #b86f12;
-    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "HarmonyOS Sans SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
-    --font-mono: "SF Mono", "DIN Alternate", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    --bg: #F2F2F7;
+    --card: #FFFFFF;
+    --fill: #F2F2F7;
+    --fill-2: #E5E5EA;
+    --sep: rgba(60, 60, 67, 0.10);
+    --ink: #1C1C1E;
+    --ink-2: #636366;
+    --ink-3: #8E8E93;
+    --blue: #007AFF;
+    --blue-soft: rgba(0, 122, 255, 0.12);
+    --green: #34C759;
+    --red: #FF3B30;
+    --red-soft: rgba(255, 59, 48, 0.12);
+    --orange: #FF9500;
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.045);
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+    --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
   input { user-select: text; }
 
   html, body {
-    margin: 0; padding: 0; height: 100%;
-    background: var(--chassis);
+    margin: 0; padding: 0;
+    height: 100dvh; height: 100vh;
+    overflow: hidden;
+    background: var(--bg);
     color: var(--ink);
-    font-family: var(--font-sans);
+    font-family: var(--font);
     -webkit-font-smoothing: antialiased;
     overscroll-behavior: none;
   }
 
   body {
     display: flex; flex-direction: column;
-    max-width: 860px; margin: 0 auto;
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    max-width: 480px; margin: 0 auto;
+    padding-top: env(safe-area-inset-top);
   }
 
-  /* ===== Top Hardware Strip ===== */
+  /* ===== Top iOS Navigation Bar ===== */
   header {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 10px 14px;
-    border-bottom: 1px solid var(--line);
-    background: var(--chassis);
-    gap: 8px; flex-shrink: 0;
+    padding: 10px 16px 8px;
+    flex-shrink: 0;
   }
 
-  .id-block { display: flex; align-items: center; gap: 9px; min-width: 0; }
-  .led {
+  .hdr-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .status-dot {
     width: 8px; height: 8px; border-radius: 50%;
-    background: var(--line-strong);
-    box-shadow: inset 0 1px 2px rgba(0,0,0,0.2);
-    transition: all .2s; flex-shrink: 0;
+    background: #C7C7CC; transition: all .25s; flex-shrink: 0;
   }
-  .led.ok { background: var(--green); box-shadow: 0 0 0 3px rgba(27,138,90,0.18); }
-  .led.sim { background: var(--amber); box-shadow: 0 0 0 3px rgba(184,111,18,0.18); }
+  .status-dot.ok { background: var(--green); box-shadow: 0 0 0 3.5px rgba(52, 199, 89, 0.18); }
+  .status-dot.sim { background: var(--orange); box-shadow: 0 0 0 3.5px rgba(255, 149, 0, 0.18); }
 
-  .model-name {
-    font-family: var(--font-mono); font-size: 13px; font-weight: 700;
-    letter-spacing: 0.06em; color: var(--ink);
-  }
-  .conn-sub {
-    font-size: 11px; color: var(--ink-2); white-space: nowrap;
-    overflow: hidden; text-overflow: ellipsis;
-  }
+  .app-title { font-size: 17px; font-weight: 600; letter-spacing: -0.3px; }
+  .app-sub { font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 
   .hdr-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-  .stat-chip {
-    font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
-    padding: 4px 8px; border-radius: 6px;
-    background: var(--recess); color: var(--ink-2);
-    font-variant-numeric: tabular-nums;
+  .batt-pill {
+    font-size: 12px; font-weight: 600; color: var(--ink-2);
+    background: var(--card); padding: 5px 9px; border-radius: 999px;
+    box-shadow: var(--shadow); font-variant-numeric: tabular-nums;
   }
-  .stat-chip.low { background: var(--orange-tint); color: var(--orange); }
+  .batt-pill.low { color: var(--red); background: var(--red-soft); }
 
-  .hw-btn {
-    appearance: none; border: 1px solid var(--line-strong);
-    background: var(--panel); color: var(--ink);
-    padding: 6px 11px; border-radius: 6px;
-    font-size: 12px; font-weight: 600; cursor: pointer;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), 0 1px 1px rgba(0,0,0,0.04);
-    transition: transform .06s, background .12s;
+  .ios-btn {
+    border: none; background: var(--card); color: var(--blue);
+    padding: 6px 12px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    box-shadow: var(--shadow); transition: opacity .12s, transform .08s;
   }
-  .hw-btn:active { transform: translateY(1px); background: var(--recess); }
-  .hw-btn.solid {
-    background: var(--ink); border-color: var(--ink); color: #f7f6f2;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.15);
-  }
-  .hw-btn.solid:active { background: #2d2c28; }
-  .hw-btn.accent {
-    background: var(--orange); border-color: var(--orange); color: #fff;
-    box-shadow: 0 1px 3px rgba(230,72,31,0.28);
-  }
-  .hw-btn.ghost {
-    background: transparent; border-color: transparent; color: var(--ink-2);
-    box-shadow: none; padding: 6px 8px;
-  }
+  .ios-btn:active { opacity: 0.7; transform: scale(0.96); }
+  .ios-btn.primary { background: var(--blue); color: #fff; }
+  .ios-btn.danger { background: var(--red-soft); color: var(--red); box-shadow: none; }
+  .ios-btn.ghost { background: transparent; color: var(--ink-2); box-shadow: none; padding: 6px 8px; font-weight: 500; }
 
-  /* ===== Mode Rail ===== */
-  .mode-bar {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 8px 14px 4px; gap: 10px; flex-shrink: 0;
+  /* ===== Main Content Area ===== */
+  main {
+    flex: 1; min-height: 0;
+    padding: 4px 14px 10px;
+    display: flex; flex-direction: column;
   }
-  nav.tabs {
-    display: inline-grid; grid-template-columns: repeat(4, 1fr);
-    background: var(--recess); padding: 3px; border-radius: 8px;
-    border: 1px solid var(--line); width: 100%;
-  }
-  nav.tabs button {
-    border: none; background: transparent; color: var(--ink-2);
-    padding: 6px 4px; font-size: 12.5px; font-weight: 600;
-    border-radius: 6px; cursor: pointer; transition: all .15s;
-  }
-  nav.tabs button.active {
-    background: var(--panel-hi); color: var(--ink);
-    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
-  }
-
-  /* ===== Main Workspace ===== */
-  main { flex: 1; overflow-y: auto; padding: 10px 14px 18px; display: flex; flex-direction: column; }
-  .panel { display: none; flex-direction: column; gap: 10px; flex: 1; }
+  .panel { display: none; flex-direction: column; gap: 10px; flex: 1; min-height: 0; }
   .panel.active { display: flex; }
+  .panel.scrollable { overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 12px; }
 
-  .module {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 12px 14px;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.75);
-  }
-  .mod-head {
-    display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 10px;
-  }
-  .micro-label {
-    font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
-    letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-3);
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
   }
 
-  /* ===== DRIVE VIEW: Portrait & Landscape Adaptive ===== */
-  .drive-layout {
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-    gap: 10px; flex: 1;
+  /* ===== TAB 1: DRIVE (Fits 100% in one portrait screen, zero scroll) ===== */
+  .att-card {
+    display: flex; flex-direction: column; gap: 10px;
+    padding: 14px 16px 12px;
+    flex-shrink: 0;
   }
-
-  /* Telemetry Instrument Strip */
-  .instrument-box {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 12px 14px;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.8);
+  .att-stage {
+    display: grid; grid-template-columns: 152px 1fr;
+    gap: 12px; align-items: center;
   }
-
-  .att-top {
-    display: flex; align-items: baseline; justify-content: space-between;
-    margin-bottom: 8px;
-  }
-  .roll-big {
-    display: flex; align-items: baseline; gap: 6px;
-  }
-  .roll-val {
-    font-family: var(--font-mono); font-size: 32px; font-weight: 700;
-    letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums;
-    color: var(--ink);
-  }
-  .roll-unit { font-family: var(--font-mono); font-size: 13px; color: var(--ink-3); }
-
-  /* Precision Linear Tilt Gauge */
-  .tilt-gauge {
-    position: relative; height: 22px; background: var(--recess);
-    border-radius: 4px; border: 1px solid var(--line);
-    overflow: hidden; margin-bottom: 10px;
-  }
-  .tilt-ticks {
-    position: absolute; inset: 0;
-    background-image: repeating-linear-gradient(
-      90deg,
-      transparent 0,
-      transparent calc(10% - 1px),
-      rgba(22,22,20,0.14) calc(10% - 1px),
-      rgba(22,22,20,0.14) 10%
-    );
-  }
-  .tilt-zero {
-    position: absolute; left: 50%; top: 0; bottom: 0; width: 1.5px;
-    background: var(--ink-2); transform: translateX(-50%);
-  }
-  .tilt-needle {
-    position: absolute; top: 2px; bottom: 2px; width: 4px; border-radius: 2px;
-    background: var(--orange); left: 50%; transform: translateX(-50%);
-    transition: left 45ms linear;
-  }
-
-  .readout-strip {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
-    padding-top: 8px; border-top: 1px solid var(--line);
-  }
-  .ro-cell { display: flex; flex-direction: column; gap: 2px; }
-  .ro-k { font-family: var(--font-mono); font-size: 10px; color: var(--ink-3); letter-spacing: 0.05em; }
-  .ro-v {
-    font-family: var(--font-mono); font-size: 14.5px; font-weight: 700;
-    color: var(--ink); font-variant-numeric: tabular-nums;
-  }
-
-  /* ===== Dual Gimbal Deck ===== */
-  .gimbal-deck {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
-    align-items: stretch;
-  }
-  .gimbal-bay {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 12px 10px 10px;
-    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-    gap: 8px;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.8);
-  }
-  .bay-head {
-    width: 100%; display: flex; align-items: center; justify-content: space-between;
-    padding: 0 2px;
-  }
-  .bay-title { font-size: 12px; font-weight: 700; color: var(--ink); }
-  .bay-val {
-    font-family: var(--font-mono); font-size: 12px; font-weight: 700;
-    color: var(--orange); font-variant-numeric: tabular-nums;
-  }
-
-  .gimbal-well {
-    width: 148px; height: 148px; max-width: 100%; aspect-ratio: 1 / 1;
-    border-radius: 50%;
-    background: radial-gradient(circle at 50% 45%, #eae7df 0%, #dcd8cf 75%, #cfcabe 100%);
-    border: 1.5px solid var(--line-strong);
-    box-shadow: inset 0 4px 10px rgba(22,22,20,0.12), 0 1px 0 rgba(255,255,255,0.9);
-    position: relative; touch-action: none;
-  }
-
-  /* Milled guide tracks for Left (Horizontal) and Right (Vertical) */
-  .track-h {
-    position: absolute; left: 16px; right: 16px; top: 50%; height: 14px;
-    transform: translateY(-50%); border-radius: 7px;
-    background: rgba(22,22,20,0.08); border: 1px solid rgba(22,22,20,0.10);
-    pointer-events: none;
-  }
-  .track-v {
-    position: absolute; top: 16px; bottom: 16px; left: 50%; width: 14px;
-    transform: translateX(-50%); border-radius: 7px;
-    background: rgba(22,22,20,0.08); border: 1px solid rgba(22,22,20,0.10);
-    pointer-events: none;
-  }
-  .tick-center {
-    position: absolute; left: 50%; top: 50%; width: 6px; height: 6px;
-    border-radius: 50%; background: var(--ink-3);
-    transform: translate(-50%, -50%); pointer-events: none;
-  }
-  .axis-tag {
-    position: absolute; font-family: var(--font-mono); font-size: 10px;
-    font-weight: 700; color: var(--ink-3); pointer-events: none;
-  }
-  .axis-tag.l { left: 7px; top: 50%; transform: translateY(-50%); }
-  .axis-tag.r { right: 7px; top: 50%; transform: translateY(-50%); }
-  .axis-tag.t { top: 5px; left: 50%; transform: translateX(-50%); }
-  .axis-tag.b { bottom: 5px; left: 50%; transform: translateX(-50%); }
-
-  .stick-cap {
-    width: 56px; height: 56px; border-radius: 50%;
-    position: absolute; left: 50%; top: 50%;
-    transform: translate(-50%, -50%);
-    background: radial-gradient(circle at 38% 32%, #ffffff 0%, #f0eee8 55%, #d9d5cc 100%);
-    border: 1.5px solid #aba69b;
-    box-shadow: 0 5px 12px rgba(22,22,20,0.22), inset 0 1px 1px #ffffff;
-    pointer-events: none;
+  .robot-canvas-wrap {
+    width: 152px; height: 124px;
+    border-radius: 16px;
+    background: #F8F8FA;
     display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
   }
-  .stick-cap::after {
-    content: ""; width: 22px; height: 22px; border-radius: 50%;
-    border: 1.5px solid var(--line-strong);
-    background: radial-gradient(circle at 50% 50%, #e6e3db, #f7f6f2);
+  .att-numbers {
+    display: flex; flex-direction: column; gap: 8px;
   }
-  .stick-cap.active {
-    border-color: var(--orange);
-    box-shadow: 0 3px 10px rgba(230,72,31,0.28), inset 0 1px 1px #ffffff;
+  .roll-hero {
+    display: flex; align-items: baseline; gap: 3px;
   }
-  .stick-cap.active::after {
-    border-color: var(--orange);
-    background: var(--orange);
+  .roll-num {
+    font-size: 36px; font-weight: 600; letter-spacing: -1.2px;
+    line-height: 1; font-variant-numeric: tabular-nums; color: var(--ink);
+  }
+  .roll-deg { font-size: 16px; font-weight: 500; color: var(--ink-3); }
+  .roll-label { font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+
+  .mini-metrics {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px;
+    padding-top: 8px; border-top: 1px solid var(--sep);
+  }
+  .mm { display: flex; flex-direction: column; }
+  .mm-k { font-size: 10.5px; color: var(--ink-3); }
+  .mm-v { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
+
+  /* Slim Compact Toolbar (Speed Gear + E-STOP) */
+  .slim-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-shrink: 0;
+  }
+  .gear-seg {
+    display: inline-grid; grid-template-columns: repeat(3, 1fr);
+    background: var(--fill-2); padding: 2.5px; border-radius: 10px;
+    flex: 1; max-width: 210px;
+  }
+  .gear-seg button {
+    border: none; background: transparent; color: var(--ink-2);
+    font-size: 12px; font-weight: 600; padding: 6px 0;
+    border-radius: 8px; cursor: pointer; transition: all .15s;
+  }
+  .gear-seg button.active {
+    background: var(--card); color: var(--ink);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
   }
 
-  .bay-foot {
-    font-family: var(--font-mono); font-size: 10px; color: var(--ink-3);
-    letter-spacing: 0.04em;
+  .estop-pill {
+    border: none; border-radius: 10px;
+    padding: 7px 14px; font-size: 12.5px; font-weight: 600;
+    background: var(--red-soft); color: var(--red);
+    cursor: pointer; transition: all .15s; flex-shrink: 0;
+  }
+  .estop-pill.engaged {
+    background: var(--red); color: #fff;
+    box-shadow: 0 2px 10px rgba(255, 59, 48, 0.35);
   }
 
-  /* ===== Bottom Hardware Control Strip (Speed Gear + E-STOP) ===== */
-  .action-strip {
-    display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: stretch;
-  }
-  .gear-box {
-    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
-    padding: 6px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+  /* Dual Stick Card (fills remaining vertical space cleanly) */
+  .sticks-card {
+    flex: 1; min-height: 196px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    padding: 14px 12px 12px;
     align-items: center;
   }
-  .gear-btn {
-    border: 1px solid transparent; background: transparent; color: var(--ink-2);
-    font-family: var(--font-mono); font-size: 11.5px; font-weight: 700;
-    padding: 9px 4px; border-radius: 6px; cursor: pointer;
+  .stick-col {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: space-between; height: 100%; gap: 8px;
   }
-  .gear-btn.active {
-    background: var(--ink); color: #f7f6f2;
+  .stick-head {
+    width: 100%; display: flex; justify-content: space-between; align-items: baseline;
+    padding: 0 4px;
   }
-
-  .estop {
-    min-width: 136px; border-radius: 10px;
-    border: 1.5px solid var(--orange);
-    background: var(--panel); color: var(--orange);
-    font-family: var(--font-mono); font-size: 13px; font-weight: 800;
-    letter-spacing: 0.06em; padding: 10px 16px; cursor: pointer;
-    transition: all .12s;
-  }
-  .estop.engaged {
-    background: var(--orange); color: #fff;
-    box-shadow: 0 3px 12px rgba(230,72,31,0.35);
+  .stick-name { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .stick-val {
+    font-size: 12.5px; font-weight: 600; color: var(--blue);
+    font-variant-numeric: tabular-nums;
   }
 
-  /* ===== Landscape Handheld RC Mode ===== */
-  @media (orientation: landscape) and (max-height: 540px) {
-    header { padding: 6px 14px; }
-    .mode-bar { padding: 5px 14px 2px; }
-    main { padding: 6px 14px 10px; }
-    .drive-layout {
-      grid-template-columns: 1fr 1.15fr 1fr;
-      grid-template-rows: 1fr;
-      align-items: stretch;
-    }
-    .gimbal-deck { display: contents; }
-    .gimbal-bay.left-bay { order: 1; }
-    .center-col { order: 2; display: flex; flex-direction: column; gap: 8px; justify-content: space-between; }
-    .gimbal-bay.right-bay { order: 3; }
-    .gimbal-well { width: 142px; height: 142px; }
-    .readout-strip { grid-template-columns: repeat(2, 1fr); }
-    .action-strip { grid-template-columns: 1fr; gap: 6px; }
-  }
-  @media not ((orientation: landscape) and (max-height: 540px)) {
-    .center-col { display: contents; }
+  .pad-well {
+    width: 146px; height: 146px; max-width: 100%; aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    background: #F4F4F7;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.05);
+    position: relative;
+    touch-action: none;
   }
 
-  /* ===== Oscilloscope ===== */
+  /* Clean directional groove + active fill */
+  .groove-h {
+    position: absolute; left: 18px; right: 18px; top: 50%; height: 8px;
+    transform: translateY(-50%); border-radius: 4px;
+    background: #E5E5EA; pointer-events: none; overflow: hidden;
+  }
+  .groove-v {
+    position: absolute; top: 18px; bottom: 18px; left: 50%; width: 8px;
+    transform: translateX(-50%); border-radius: 4px;
+    background: #E5E5EA; pointer-events: none; overflow: hidden;
+  }
+  .groove-fill {
+    position: absolute; background: var(--blue); border-radius: 4px;
+    pointer-events: none; transition: opacity .15s;
+  }
+  .dir-hint {
+    position: absolute; font-size: 10px; font-weight: 600; color: #AEAEB2;
+    pointer-events: none;
+  }
+  .dir-hint.l { left: 6px; top: 50%; transform: translateY(-50%); }
+  .dir-hint.r { right: 6px; top: 50%; transform: translateY(-50%); }
+  .dir-hint.t { top: 4px; left: 50%; transform: translateX(-50%); }
+  .dir-hint.b { bottom: 4px; left: 50%; transform: translateX(-50%); }
+
+  .thumb-knob {
+    width: 54px; height: 54px; border-radius: 50%;
+    position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    background: #FFFFFF;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.06);
+    pointer-events: none;
+    display: flex; align-items: center; justify-content: center;
+    transition: box-shadow .12s;
+  }
+  .thumb-knob::after {
+    content: ""; width: 14px; height: 14px; border-radius: 50%;
+    background: #E5E5EA; transition: background .12s, transform .12s;
+  }
+  .thumb-knob.active {
+    box-shadow: 0 6px 18px rgba(0, 122, 255, 0.24), 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+  .thumb-knob.active::after {
+    background: var(--blue); transform: scale(1.1);
+  }
+
+  .stick-sub { font-size: 11px; color: var(--ink-3); }
+
+  /* ===== TAB 2: SCOPE ===== */
+  .card-hdr {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .card-title { font-size: 15px; font-weight: 600; color: var(--ink); }
+  .ch-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .ch-pill {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 12px; font-weight: 500; padding: 5px 10px;
+    border-radius: 999px; background: var(--fill); color: var(--ink);
+    cursor: pointer; transition: opacity .15s;
+  }
+  .ch-pill.off { opacity: 0.38; }
+  .ch-dot { width: 8px; height: 8px; border-radius: 50%; }
   canvas.scope {
     width: 100%; height: 240px; display: block;
-    background: #faf9f5; border: 1px solid var(--line); border-radius: 8px;
+    background: #FAFAFC; border-radius: 14px;
+    border: 1px solid var(--sep);
   }
-  .ch-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-  .ch-tag {
-    display: flex; align-items: center; gap: 6px;
-    font-family: var(--font-mono); font-size: 11px; font-weight: 700;
-    padding: 4px 9px; border-radius: 6px;
-    background: var(--recess); border: 1px solid var(--line);
-    color: var(--ink); cursor: pointer;
-  }
-  .ch-tag.off { opacity: 0.38; }
-  .sw { width: 8px; height: 8px; border-radius: 2px; }
 
-  /* ===== PID Tuner ===== */
-  .pid-grid { display: flex; flex-direction: column; gap: 10px; }
+  /* ===== TAB 3: PID ===== */
   .pid-row {
-    display: grid; grid-template-columns: 28px 1fr 68px 28px 28px;
-    gap: 7px; align-items: center; margin-bottom: 9px;
+    display: grid; grid-template-columns: 28px 1fr 66px 28px 28px;
+    gap: 7px; align-items: center; padding: 7px 0;
+    border-bottom: 1px solid var(--sep);
   }
-  .pid-row:last-child { margin-bottom: 0; }
-  .pid-row label { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; color: var(--ink-2); }
+  .pid-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .pid-row label { font-size: 12px; font-weight: 600; color: var(--ink-2); }
   .pid-row input[type=range] {
     -webkit-appearance: none; appearance: none; width: 100%; height: 4px;
-    background: var(--line); border-radius: 2px; outline: none;
+    background: var(--fill-2); border-radius: 2px; outline: none;
   }
   .pid-row input[type=range]::-webkit-slider-thumb {
-    -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%;
-    background: var(--ink); border: 2px solid var(--panel-hi);
-    box-shadow: 0 1px 3px rgba(0,0,0,0.25); cursor: pointer;
+    -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%;
+    background: #fff; border: 0.5px solid rgba(0,0,0,0.08);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.18); cursor: pointer;
   }
   .pid-row input[type=number] {
-    width: 100%; font-family: var(--font-mono); font-size: 12px; font-weight: 700;
-    background: var(--panel-hi); color: var(--ink);
-    border: 1px solid var(--line-strong); border-radius: 6px;
-    padding: 4px 5px; text-align: right; font-variant-numeric: tabular-nums;
+    width: 100%; background: var(--fill); color: var(--ink);
+    border: none; border-radius: 8px; padding: 5px 6px;
+    font-size: 12.5px; font-weight: 600; text-align: right;
+    font-variant-numeric: tabular-nums;
   }
   .pid-row button {
-    height: 26px; border-radius: 6px; border: 1px solid var(--line-strong);
-    background: var(--panel-hi); color: var(--ink);
-    font-family: var(--font-mono); font-weight: 700; cursor: pointer;
+    height: 28px; border-radius: 8px; border: none;
+    background: var(--fill); color: var(--blue);
+    font-size: 15px; font-weight: 600; cursor: pointer;
   }
-  .pid-row button:active { background: var(--recess); }
+  .pid-row button:active { background: var(--blue-soft); }
 
-  /* ===== Terminal ===== */
+  /* ===== TAB 4: TERMINAL ===== */
   .log-box {
-    height: 230px; overflow-y: auto;
-    background: #faf9f5; border: 1px solid var(--line); border-radius: 8px;
-    padding: 10px 12px; font-family: var(--font-mono);
-    font-size: 11.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-all;
+    height: 240px; overflow-y: auto; background: #F8F8FA;
+    border-radius: 14px; padding: 10px 12px;
+    font-family: var(--mono); font-size: 11.5px; line-height: 1.55;
+    white-space: pre-wrap; word-break: break-all;
   }
-  .log-tx { color: var(--orange); }
-  .log-rx { color: var(--green); }
-  .log-sys { color: var(--ink-2); }
-
+  .log-tx { color: var(--blue); }
+  .log-rx { color: #248A3D; }
+  .log-sys { color: var(--ink-3); }
   .tx-bar { display: flex; gap: 8px; margin-top: 10px; }
   .tx-bar input {
-    flex: 1; background: var(--panel-hi); color: var(--ink);
-    border: 1px solid var(--line-strong); border-radius: 6px;
-    padding: 8px 10px; font-family: var(--font-mono); font-size: 12px; outline: none;
+    flex: 1; background: var(--fill); color: var(--ink);
+    border: none; border-radius: 12px; padding: 9px 12px;
+    font-size: 13px; outline: none;
   }
-  .tx-bar input:focus { border-color: var(--ink); }
-  .note { font-size: 11.5px; color: var(--ink-2); line-height: 1.6; }
+  .note { font-size: 12px; color: var(--ink-3); line-height: 1.6; }
   code {
-    font-family: var(--font-mono); font-size: 11px;
-    background: var(--recess); padding: 1px 5px; border-radius: 4px; color: var(--ink);
+    font-family: var(--mono); font-size: 11px;
+    background: var(--fill); padding: 2px 5px; border-radius: 5px; color: var(--ink-2);
   }
+
+  /* ===== Bottom iOS Tab Bar ===== */
+  nav.tabbar {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    background: rgba(255, 255, 255, 0.90);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-top: 0.5px solid var(--sep);
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    flex-shrink: 0;
+  }
+  nav.tabbar button {
+    border: none; background: transparent; color: var(--ink-3);
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 3px 0; cursor: pointer; transition: color .15s;
+  }
+  nav.tabbar button svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  nav.tabbar button span { font-size: 10.5px; font-weight: 500; }
+  nav.tabbar button.active { color: var(--blue); }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="id-block">
-    <span class="led" id="connDot"></span>
-    <div style="min-width:0">
-      <div class="model-name">MG310</div>
-      <div class="conn-sub" id="connText">未连接</div>
+  <div class="hdr-left">
+    <span class="status-dot" id="connDot"></span>
+    <div>
+      <div class="app-title">MG310</div>
+      <div class="app-sub" id="connText">未连接 · 0 Hz</div>
     </div>
   </div>
   <div class="hdr-right">
-    <span class="stat-chip" id="hzBadge">0 Hz</span>
-    <span class="stat-chip" id="voltPill">--.- V</span>
-    <button class="hw-btn ghost" id="simBtn">模拟</button>
-    <button class="hw-btn solid" id="connBtn">连接</button>
+    <span class="batt-pill" id="voltPill">--.- V</span>
+    <button class="ios-btn ghost" id="simBtn">模拟</button>
+    <button class="ios-btn primary" id="connBtn">连接</button>
   </div>
 </header>
 
-<div class="mode-bar">
-  <nav class="tabs">
-    <button class="active" data-tab="ctrl">操控</button>
-    <button data-tab="chart">波形</button>
-    <button data-tab="pid">调参</button>
-    <button data-tab="term">终端</button>
-  </nav>
-</div>
-
 <main>
-  <!-- ===== TAB 1: DUAL-STICK DRIVE ===== -->
+  <!-- ===== TAB 1: DRIVE & LIVE ATTITUDE ANIMATION ===== -->
   <section class="panel active" id="tab-ctrl">
-    <div class="drive-layout">
-      <div class="center-col">
-        <div class="instrument-box">
-          <div class="att-top">
-            <div class="roll-big">
-              <span class="roll-val" id="mPitch">0.00</span>
-              <span class="roll-unit">° ROLL</span>
-            </div>
-            <span class="micro-label" id="cmdPreview">C:0,0</span>
-          </div>
-          <div class="tilt-gauge">
-            <div class="tilt-ticks"></div>
-            <div class="tilt-zero"></div>
-            <div class="tilt-needle" id="tiltNeedle"></div>
-          </div>
-          <div class="readout-strip">
-            <div class="ro-cell"><span class="ro-k">PITCH</span><span class="ro-v" id="mPitch2">0.0°</span></div>
-            <div class="ro-cell"><span class="ro-k">GYRO X</span><span class="ro-v" id="mGyro">0.0</span></div>
-            <div class="ro-cell"><span class="ro-k">VEL L</span><span class="ro-v" id="mVelL">0.00</span></div>
-            <div class="ro-cell"><span class="ro-k">VEL R</span><span class="ro-v" id="mVelR">0.00</span></div>
-          </div>
+    <div class="card att-card">
+      <div class="att-stage">
+        <div class="robot-canvas-wrap">
+          <canvas id="robotAnim" width="304" height="248" style="width:152px;height:124px"></canvas>
         </div>
-
-        <div class="action-strip">
-          <div class="gear-box" id="gearBox">
-            <button class="gear-btn" data-gear="40">低速 40%</button>
-            <button class="gear-btn active" data-gear="70">标准 70%</button>
-            <button class="gear-btn" data-gear="100">全速 100%</button>
+        <div class="att-numbers">
+          <div>
+            <div class="roll-hero">
+              <span class="roll-num" id="mPitch">0.0</span>
+              <span class="roll-deg">°</span>
+            </div>
+            <div class="roll-label">车身倾角 Roll · P <span id="mPitch2">0.0</span>°</div>
           </div>
-          <button class="estop" id="estopBtn">E-STOP 急停</button>
+          <div class="mini-metrics">
+            <div class="mm"><span class="mm-k">角速度 GX</span><span class="mm-v" id="mGyro">0.0</span></div>
+            <div class="mm"><span class="mm-k">指令</span><span class="mm-v" id="cmdPreview">0, 0</span></div>
+            <div class="mm"><span class="mm-k">左轮 r/s</span><span class="mm-v" id="mVelL">0.00</span></div>
+            <div class="mm"><span class="mm-k">右轮 r/s</span><span class="mm-v" id="mVelR">0.00</span></div>
+          </div>
         </div>
       </div>
+    </div>
 
-      <div class="gimbal-deck">
-        <!-- LEFT STICK: STEERING (HORIZONTAL) -->
-        <div class="gimbal-bay left-bay">
-          <div class="bay-head">
-            <span class="bay-title">方向</span>
-            <span class="bay-val" id="steerVal">0%</span>
-          </div>
-          <div class="gimbal-well" id="steerWell">
-            <div class="track-h"></div>
-            <div class="tick-center"></div>
-            <span class="axis-tag l">L</span>
-            <span class="axis-tag r">R</span>
-            <div class="stick-cap" id="steerKnob"></div>
-          </div>
-          <div class="bay-foot">STEER · LEFT / RIGHT</div>
-        </div>
+    <!-- Compact single-line Speed Limit + E-STOP -->
+    <div class="slim-bar">
+      <div class="gear-seg" id="gearBox">
+        <button data-gear="40">40%</button>
+        <button class="active" data-gear="70">70%</button>
+        <button data-gear="100">100%</button>
+      </div>
+      <button class="estop-pill" id="estopBtn">急停</button>
+    </div>
 
-        <!-- RIGHT STICK: SPEED / THROTTLE (VERTICAL) -->
-        <div class="gimbal-bay right-bay">
-          <div class="bay-head">
-            <span class="bay-title">速度</span>
-            <span class="bay-val" id="speedVal">0%</span>
-          </div>
-          <div class="gimbal-well" id="speedWell">
-            <div class="track-v"></div>
-            <div class="tick-center"></div>
-            <span class="axis-tag t">FWD</span>
-            <span class="axis-tag b">REV</span>
-            <div class="stick-cap" id="speedKnob"></div>
-          </div>
-          <div class="bay-foot">SPEED · FWD / REV</div>
+    <!-- Dual Independent Joysticks -->
+    <div class="card sticks-card">
+      <!-- LEFT: DIRECTION (STEER) -->
+      <div class="stick-col">
+        <div class="stick-head">
+          <span class="stick-name">方向</span>
+          <span class="stick-val" id="steerVal">0%</span>
         </div>
+        <div class="pad-well" id="steerWell">
+          <div class="groove-h"><div class="groove-fill" id="steerFill" style="top:0;bottom:0;left:50%;width:0"></div></div>
+          <span class="dir-hint l">左</span>
+          <span class="dir-hint r">右</span>
+          <div class="thumb-knob" id="steerKnob"></div>
+        </div>
+        <div class="stick-sub">左右拖动转向</div>
+      </div>
+
+      <!-- RIGHT: SPEED (THROTTLE) -->
+      <div class="stick-col">
+        <div class="stick-head">
+          <span class="stick-name">速度</span>
+          <span class="stick-val" id="speedVal">0%</span>
+        </div>
+        <div class="pad-well" id="speedWell">
+          <div class="groove-v"><div class="groove-fill" id="speedFill" style="left:0;right:0;top:50%;height:0"></div></div>
+          <span class="dir-hint t">前</span>
+          <span class="dir-hint b">后</span>
+          <div class="thumb-knob" id="speedKnob"></div>
+        </div>
+        <div class="stick-sub">上下拖动前进/后退</div>
       </div>
     </div>
   </section>
 
   <!-- ===== TAB 2: OSCILLOSCOPE ===== -->
-  <section class="panel" id="tab-chart">
-    <div class="module">
-      <div class="mod-head">
-        <span class="micro-label">TELEMETRY SCOPE · 20HZ</span>
+  <section class="panel scrollable" id="tab-chart">
+    <div class="card">
+      <div class="card-hdr">
+        <span class="card-title">实时波形</span>
         <div style="display:flex;gap:6px">
-          <button class="hw-btn" id="pauseScopeBtn">暂停</button>
-          <button class="hw-btn" id="clearScopeBtn">清屏</button>
+          <button class="ios-btn ghost" id="pauseScopeBtn">暂停</button>
+          <button class="ios-btn ghost" id="clearScopeBtn">清屏</button>
         </div>
       </div>
       <div class="ch-row" id="chToggles"></div>
@@ -538,42 +445,64 @@
   </section>
 
   <!-- ===== TAB 3: PID TUNER ===== -->
-  <section class="panel" id="tab-pid">
-    <div class="module" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-      <span class="micro-label">PID PARAMETERS (RAM)</span>
+  <section class="panel scrollable" id="tab-pid">
+    <div class="card" style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px">
+      <span class="card-title">PID 在线调参</span>
       <div style="display:flex;gap:6px">
-        <button class="hw-btn" id="readPidBtn">读取车端</button>
-        <button class="hw-btn solid" id="savePidLocalBtn">存本地</button>
+        <button class="ios-btn ghost" id="readPidBtn">读取车端</button>
+        <button class="ios-btn primary" id="savePidLocalBtn">存本地</button>
       </div>
     </div>
-    <div class="pid-grid" id="pidContainer"></div>
+    <div id="pidContainer" style="display:flex;flex-direction:column;gap:10px"></div>
   </section>
 
   <!-- ===== TAB 4: TERMINAL ===== -->
-  <section class="panel" id="tab-term">
-    <div class="module">
-      <div class="mod-head">
-        <span class="micro-label">SERIAL MONITOR</span>
-        <button class="hw-btn" id="clearLogBtn">清空</button>
+  <section class="panel scrollable" id="tab-term">
+    <div class="card">
+      <div class="card-hdr">
+        <span class="card-title">串口日志</span>
+        <button class="ios-btn ghost" id="clearLogBtn">清空</button>
       </div>
       <div class="log-box" id="logBox"></div>
       <div class="tx-bar">
         <input id="manualInput" placeholder="输入指令，如 G 或 P:B,28,0,0.14" />
-        <button class="hw-btn solid" id="manualSendBtn">发送</button>
+        <button class="ios-btn primary" id="manualSendBtn">发送</button>
       </div>
     </div>
 
-    <div class="module">
-      <div class="mod-head"><span class="micro-label">BLE SERVICE UUID</span></div>
+    <div class="card">
+      <div class="card-hdr" style="margin-bottom:8px">
+        <span class="card-title">BLE 设置</span>
+      </div>
       <div class="tx-bar" style="margin-top:0;margin-bottom:8px">
-        <input id="customUuid" placeholder="可选：自定义 Service UUID（已内置 FFE0/FFF0/AE30/NUS）" />
+        <input id="customUuid" placeholder="可选：自定义 Service UUID" />
       </div>
       <div class="note">
-        遥测 <code>T:roll,gx,velL,velR,volt,pitch</code> · 遥控 <code>C:speed,steer</code> · 急停 <code>E:1/0</code>
+        遥测 <code>T:roll,gx,velL,velR,volt,pitch</code> · 控制 <code>C:speed,steer</code> · 急停 <code>E:1/0</code>
       </div>
     </div>
   </section>
 </main>
+
+<!-- iOS Bottom Tab Bar -->
+<nav class="tabbar">
+  <button class="active" data-tab="ctrl">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>
+    <span>操控</span>
+  </button>
+  <button data-tab="chart">
+    <svg viewBox="0 0 24 24"><polyline points="3 14 7 14 10 6 14 18 17 11 21 11"/></svg>
+    <span>波形</span>
+  </button>
+  <button data-tab="pid">
+    <svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.2" fill="#fff"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2.2" fill="#fff"/></svg>
+    <span>调参</span>
+  </button>
+  <button data-tab="term">
+    <svg viewBox="0 0 24 24"><polyline points="5 8 10 12 5 16"/><line x1="12" y1="16" x2="19" y2="16"/></svg>
+    <span>终端</span>
+  </button>
+</nav>
 
 <script>
 (() => {
@@ -586,6 +515,7 @@
     turn: 0,     // Left stick  (-100..+100)
     telemetry: { pitch: 0, gyro: 0, velL: 0, velR: 0, volt: 0 },
     rxCount: 0,
+    hz: 0,
     scopePaused: false,
     rxBuf: '',
     device: null,
@@ -596,17 +526,17 @@
   };
 
   const CHANNELS = [
-    { key: 'pitch', label: 'ROLL',  color: '#161614', on: true,  data: [] },
-    { key: 'gyro',  label: 'GX',    color: '#e6481f', on: true,  data: [] },
-    { key: 'velL',  label: 'VEL L', color: '#1b8a5a', on: true,  data: [] },
-    { key: 'velR',  label: 'VEL R', color: '#b86f12', on: false, data: [] },
+    { key: 'pitch', label: 'Roll',  color: '#007AFF', on: true,  data: [] },
+    { key: 'gyro',  label: 'GX',    color: '#AF52DE', on: true,  data: [] },
+    { key: 'velL',  label: '左轮',   color: '#34C759', on: true,  data: [] },
+    { key: 'velR',  label: '右轮',   color: '#FF9500', on: false, data: [] },
   ];
   const MAX_POINTS = 200;
 
   const PID_CONFIG = [
-    { id: 'B', name: '直立环 · BALANCE',  kp: 28.0, ki: 0,    kd: 0.14, min: [-300, -20, -5],   max: [300, 20, 5],   step: [1, 0.05, 0.01] },
-    { id: 'V', name: '速度环 · VELOCITY', kp: 6.0,  ki: 0.08, kd: 0,    min: [-300, -20, -5],   max: [300, 20, 5],   step: [0.5, 0.02, 0.05] },
-    { id: 'T', name: '差速环 · TURN',     kp: 80.0, ki: 5.0,  kd: 0,    min: [-300, -100, -10], max: [300, 100, 10], step: [5, 1, 0.1] },
+    { id: 'B', name: '直立环', kp: 28.0, ki: 0,    kd: 0.14, min: [-300, -20, -5],   max: [300, 20, 5],   step: [1, 0.05, 0.01] },
+    { id: 'V', name: '速度环', kp: 6.0,  ki: 0.08, kd: 0,    min: [-300, -20, -5],   max: [300, 20, 5],   step: [0.5, 0.02, 0.05] },
+    { id: 'T', name: '差速环', kp: 80.0, ki: 5.0,  kd: 0,    min: [-300, -100, -10], max: [300, 100, 10], step: [5, 1, 0.1] },
   ];
 
   try {
@@ -622,8 +552,7 @@
 
   const $ = id => document.getElementById(id);
   const connDot = $('connDot'), connText = $('connText'), connBtn = $('connBtn');
-  const simBtn = $('simBtn'), voltPill = $('voltPill'), hzBadge = $('hzBadge');
-  const logBox = $('logBox');
+  const simBtn = $('simBtn'), voltPill = $('voltPill'), logBox = $('logBox');
 
   function addLog(dir, text) {
     const line = document.createElement('div');
@@ -635,18 +564,152 @@
     logBox.scrollTop = logBox.scrollHeight;
   }
 
-  // Tabs
-  document.querySelectorAll('nav.tabs button').forEach(btn => {
+  // Bottom Tab Bar
+  document.querySelectorAll('nav.tabbar button').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('nav.tabs button').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('nav.tabbar button').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
       btn.classList.add('active');
       $('tab-' + btn.dataset.tab).classList.add('active');
-      drawScope();
+      if (btn.dataset.tab === 'chart') drawScope();
     });
   });
 
-  // BLE
+  // ===== Smooth 60fps Live Balancing Robot Animation =====
+  const animCanvas = $('robotAnim');
+  const animCtx = animCanvas.getContext('2d');
+  let visRoll = 0, wheelAngle = 0, lastFrameTime = performance.now();
+
+  function renderRobotAnim(now) {
+    const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+    lastFrameTime = now;
+
+    // Smoothly interpolate visual roll & spin wheel from real wheel velocity
+    const targetRoll = state.telemetry.pitch;
+    visRoll += (targetRoll - visRoll) * Math.min(1, dt * 16);
+    const avgVel = 0.5 * (state.telemetry.velL + state.telemetry.velR);
+    wheelAngle += avgVel * Math.PI * 2 * dt;
+
+    const dpr = window.devicePixelRatio || 2;
+    const w = 152, h = 124;
+    if (animCanvas.width !== Math.round(w * dpr) || animCanvas.height !== Math.round(h * dpr)) {
+      animCanvas.width = Math.round(w * dpr);
+      animCanvas.height = Math.round(h * dpr);
+    }
+    animCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    animCtx.clearRect(0, 0, w, h);
+
+    const cx = w / 2, wheelY = 92, wheelR = 16;
+
+    // Subtle ground line
+    animCtx.strokeStyle = '#D1D1D6';
+    animCtx.lineWidth = 1.5;
+    animCtx.beginPath();
+    animCtx.moveTo(16, wheelY + wheelR + 1);
+    animCtx.lineTo(w - 16, wheelY + wheelR + 1);
+    animCtx.stroke();
+
+    // Graduated angle arc (-45..+45 deg)
+    const arcR = 64;
+    animCtx.strokeStyle = '#E5E5EA';
+    animCtx.lineWidth = 2;
+    animCtx.beginPath();
+    animCtx.arc(cx, wheelY, arcR, -Math.PI * 0.78, -Math.PI * 0.22);
+    animCtx.stroke();
+
+    // Center upright reference tick
+    animCtx.strokeStyle = '#C7C7CC';
+    animCtx.lineWidth = 1.2;
+    animCtx.setLineDash([2.5, 2.5]);
+    animCtx.beginPath();
+    animCtx.moveTo(cx, wheelY - 14);
+    animCtx.lineTo(cx, wheelY - arcR - 6);
+    animCtx.stroke();
+    animCtx.setLineDash([]);
+
+    // Active tilt arc highlight
+    const clampedDeg = Math.max(-50, Math.min(50, visRoll));
+    const rad = clampedDeg * Math.PI / 180;
+    const danger = Math.abs(visRoll) > 35 || state.estop;
+    const accent = danger ? '#FF3B30' : '#007AFF';
+
+    if (Math.abs(rad) > 0.01) {
+      animCtx.strokeStyle = accent;
+      animCtx.lineWidth = 2.5;
+      animCtx.beginPath();
+      animCtx.arc(cx, wheelY, arcR, -Math.PI / 2, -Math.PI / 2 + rad, rad < 0);
+      animCtx.stroke();
+    }
+
+    // Tilting Robot Body
+    animCtx.save();
+    animCtx.translate(cx, wheelY);
+    animCtx.rotate(rad);
+
+    // Chassis body (rounded capsule)
+    animCtx.fillStyle = '#FFFFFF';
+    animCtx.strokeStyle = accent;
+    animCtx.lineWidth = 2;
+    animCtx.beginPath();
+    animCtx.roundRect(-12, -56, 24, 48, 7);
+    animCtx.fill();
+    animCtx.stroke();
+
+    // Top deck / battery pack accent
+    animCtx.fillStyle = danger ? 'rgba(255,59,48,0.16)' : 'rgba(0,122,255,0.12)';
+    animCtx.beginPath();
+    animCtx.roundRect(-9, -52, 18, 12, 4);
+    animCtx.fill();
+
+    // Center-of-mass dot
+    animCtx.fillStyle = accent;
+    animCtx.beginPath();
+    animCtx.arc(0, -30, 3, 0, Math.PI * 2);
+    animCtx.fill();
+
+    // Top pointer needle touching arc
+    animCtx.strokeStyle = accent;
+    animCtx.lineWidth = 1.8;
+    animCtx.beginPath();
+    animCtx.moveTo(0, -56);
+    animCtx.lineTo(0, -arcR - 2);
+    animCtx.stroke();
+    animCtx.restore();
+
+    // Rotating Wheel
+    animCtx.save();
+    animCtx.translate(cx, wheelY);
+    animCtx.rotate(wheelAngle);
+
+    animCtx.fillStyle = '#FFFFFF';
+    animCtx.strokeStyle = '#3A3A3C';
+    animCtx.lineWidth = 3;
+    animCtx.beginPath();
+    animCtx.arc(0, 0, wheelR, 0, Math.PI * 2);
+    animCtx.fill();
+    animCtx.stroke();
+
+    // Wheel spokes (so user sees wheel rotation live!)
+    animCtx.strokeStyle = '#AEAEB2';
+    animCtx.lineWidth = 1.4;
+    for (let i = 0; i < 4; i++) {
+      const a = (i * Math.PI) / 2;
+      animCtx.beginPath();
+      animCtx.moveTo(Math.cos(a) * 4, Math.sin(a) * 4);
+      animCtx.lineTo(Math.cos(a) * (wheelR - 3), Math.sin(a) * (wheelR - 3));
+      animCtx.stroke();
+    }
+    animCtx.fillStyle = accent;
+    animCtx.beginPath();
+    animCtx.arc(0, 0, 3.5, 0, Math.PI * 2);
+    animCtx.fill();
+    animCtx.restore();
+
+    requestAnimationFrame(renderRobotAnim);
+  }
+  requestAnimationFrame(renderRobotAnim);
+
+  // ===== BLE Connection =====
   const COMMON_SERVICES = [
     0xffe0, 0xfff0, 0xff00, 0xae30, 0xae00, 0x18f0,
     '6e400001-b5a3-f393-e0a9-e50e24dcca9e',
@@ -723,20 +786,20 @@
 
   function updateConnUI() {
     if (state.connected) {
-      connDot.className = 'led ok';
-      connText.textContent = state.device?.name || 'HC-05';
+      connDot.className = 'status-dot ok';
+      connText.textContent = `${state.device?.name || 'HC-05'} · ${state.hz} Hz`;
       connBtn.textContent = '断开';
-      connBtn.className = 'hw-btn accent';
+      connBtn.className = 'ios-btn danger';
     } else if (state.simMode) {
-      connDot.className = 'led sim';
-      connText.textContent = '模拟模式';
+      connDot.className = 'status-dot sim';
+      connText.textContent = `模拟中 · ${state.hz} Hz`;
       connBtn.textContent = '连接';
-      connBtn.className = 'hw-btn solid';
+      connBtn.className = 'ios-btn primary';
     } else {
-      connDot.className = 'led';
+      connDot.className = 'status-dot';
       connText.textContent = '未连接';
       connBtn.textContent = '连接';
-      connBtn.className = 'hw-btn solid';
+      connBtn.className = 'ios-btn primary';
     }
   }
   connBtn.addEventListener('click', () => state.connected ? disconnectBLE() : connectBLE());
@@ -789,7 +852,7 @@
       if (parts.length >= 5 && parts.every(n => !Number.isNaN(n))) {
         const [rollVal, gyro, velL, velR, volt, pitch2] = parts;
         if (pitch2 !== undefined && !Number.isNaN(pitch2)) {
-          $('mPitch2').textContent = `${pitch2.toFixed(1)}°`;
+          $('mPitch2').textContent = pitch2.toFixed(1);
         }
         updateTelemetry(rollVal, gyro, velL, velR, volt);
       }
@@ -812,35 +875,32 @@
     state.telemetry = { pitch: roll, gyro, velL, velR, volt };
     state.rxCount++;
 
-    $('mPitch').textContent = roll.toFixed(2);
+    $('mPitch').textContent = roll.toFixed(1);
     $('mGyro').textContent = gyro.toFixed(1);
     $('mVelL').textContent = velL.toFixed(2);
     $('mVelR').textContent = velR.toFixed(2);
-    voltPill.textContent = volt > 0.1 ? `${volt.toFixed(1)}V` : 'USB';
+    voltPill.textContent = volt > 0.1 ? `${volt.toFixed(1)} V` : 'USB';
     voltPill.classList.toggle('low', volt > 0.5 && volt < 10.8);
-
-    // Map -35..+35 deg to 4%..96% on linear balance gauge
-    const pct = Math.max(4, Math.min(96, 50 + (roll / 35) * 46));
-    $('tiltNeedle').style.left = `${pct.toFixed(1)}%`;
 
     if (!state.scopePaused) {
       CHANNELS.forEach(ch => {
         ch.data.push(state.telemetry[ch.key]);
         if (ch.data.length > MAX_POINTS) ch.data.shift();
       });
-      drawScope();
+      if ($('tab-chart').classList.contains('active')) drawScope();
     }
   }
 
   setInterval(() => {
-    hzBadge.textContent = `${state.rxCount}Hz`;
+    state.hz = state.rxCount;
     state.rxCount = 0;
+    updateConnUI();
   }, 1000);
 
-  // ===== Dual Independent Multi-Touch Gimbals =====
+  // ===== Dual Multi-Touch Sticks (Mobile-Safe, Zero Page Scroll) =====
   let lastCtrlSend = 0;
   function pushControl(force = false) {
-    $('cmdPreview').textContent = `C:${state.throttle},${state.turn}`;
+    $('cmdPreview').textContent = `${state.throttle}, ${state.turn}`;
     const now = performance.now();
     if (force || now - lastCtrlSend >= 45) {
       lastCtrlSend = now;
@@ -848,87 +908,99 @@
     }
   }
 
-  function setupGimbal(wellEl, knobEl, valEl, axis) {
+  function setupStick(wellEl, knobEl, valEl, fillEl, axis) {
     let ptrId = null;
 
-    function updateFromNorm(norm, force = false) {
-      const dead = 0.07;
+    // Prevent browser scroll/pull-to-refresh on vertical drag
+    wellEl.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
+    wellEl.addEventListener('touchmove',  e => e.preventDefault(), { passive: false });
+
+    function applyNorm(norm, force = false) {
+      const dead = 0.06;
       const eff = Math.abs(norm) < dead ? 0 : norm;
       const pct = Math.round(eff * state.maxSpeed);
 
-      const maxTravel = wellEl.clientWidth / 2 - 30;
+      const w = wellEl.clientWidth || 146;
+      const h = wellEl.clientHeight || 146;
+      const maxTravel = Math.min(w, h) / 2 - 28;
+
       if (axis === 'x') {
-        knobEl.style.left = `${wellEl.clientWidth / 2 + norm * maxTravel}px`;
-        knobEl.style.top  = `${wellEl.clientHeight / 2}px`;
+        knobEl.style.left = `${w / 2 + norm * maxTravel}px`;
+        knobEl.style.top  = `${h / 2}px`;
+        fillEl.style.left  = norm >= 0 ? '50%' : `${50 + norm * 50}%`;
+        fillEl.style.width = `${Math.abs(norm) * 50}%`;
         state.turn = pct;
-        valEl.textContent = pct === 0 ? '0%' : (pct > 0 ? `R ${pct}%` : `L ${-pct}%`);
+        valEl.textContent = pct === 0 ? '0%' : (pct > 0 ? `右 ${pct}%` : `左 ${-pct}%`);
       } else {
-        knobEl.style.left = `${wellEl.clientWidth / 2}px`;
-        knobEl.style.top  = `${wellEl.clientHeight / 2 - norm * maxTravel}px`;
+        knobEl.style.left = `${w / 2}px`;
+        knobEl.style.top  = `${h / 2 - norm * maxTravel}px`;
+        fillEl.style.top    = norm >= 0 ? `${50 - norm * 50}%` : '50%';
+        fillEl.style.height = `${Math.abs(norm) * 50}%`;
         state.throttle = pct;
-        valEl.textContent = pct === 0 ? '0%' : (pct > 0 ? `+${pct}%` : `${pct}%`);
+        valEl.textContent = pct === 0 ? '0%' : (pct > 0 ? `前 ${pct}%` : `后 ${-pct}%`);
       }
       pushControl(force);
     }
 
-    function onMove(e) {
+    function moveFromEvent(e) {
       const rect = wellEl.getBoundingClientRect();
-      const maxTravel = rect.width / 2 - 30;
+      const maxTravel = Math.min(rect.width, rect.height) / 2 - 28;
       let raw = axis === 'x'
         ? (e.clientX - (rect.left + rect.width / 2)) / maxTravel
         : ((rect.top + rect.height / 2) - e.clientY) / maxTravel;
       raw = Math.max(-1, Math.min(1, raw));
-      updateFromNorm(raw, false);
+      applyNorm(raw, false);
     }
 
     wellEl.addEventListener('pointerdown', e => {
       if (state.estop) return;
+      e.preventDefault();
       ptrId = e.pointerId;
       wellEl.setPointerCapture(e.pointerId);
       knobEl.classList.add('active');
-      onMove(e);
+      moveFromEvent(e);
     });
     wellEl.addEventListener('pointermove', e => {
       if (e.pointerId !== ptrId) return;
-      onMove(e);
+      e.preventDefault();
+      moveFromEvent(e);
     });
     function release(e) {
       if (e.pointerId !== ptrId) return;
       ptrId = null;
       knobEl.classList.remove('active');
-      updateFromNorm(0, true);
+      applyNorm(0, true);
     }
     wellEl.addEventListener('pointerup', release);
     wellEl.addEventListener('pointercancel', release);
 
-    return () => {
-      ptrId = null;
-      knobEl.classList.remove('active');
-      updateFromNorm(0, false);
+    return {
+      isActive: () => ptrId !== null,
+      reset: () => { ptrId = null; knobEl.classList.remove('active'); applyNorm(0, false); },
     };
   }
 
-  const resetSteer = setupGimbal($('steerWell'), $('steerKnob'), $('steerVal'), 'x');
-  const resetSpeed = setupGimbal($('speedWell'), $('speedKnob'), $('speedVal'), 'y');
+  const steerStick = setupStick($('steerWell'), $('steerKnob'), $('steerVal'), $('steerFill'), 'x');
+  const speedStick = setupStick($('speedWell'), $('speedKnob'), $('speedVal'), $('speedFill'), 'y');
 
-  // Speed Gear Selector
-  $('gearBox').querySelectorAll('.gear-btn').forEach(btn => {
+  // Speed Gear
+  $('gearBox').querySelectorAll('button').forEach(btn => {
     btn.addEventListener('click', () => {
-      $('gearBox').querySelectorAll('.gear-btn').forEach(b => b.classList.remove('active'));
+      $('gearBox').querySelectorAll('button').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       state.maxSpeed = Number(btn.dataset.gear);
     });
   });
 
-  // E-STOP
+  // Compact E-STOP
   const estopBtn = $('estopBtn');
   estopBtn.addEventListener('click', () => {
     state.estop = !state.estop;
     estopBtn.classList.toggle('engaged', state.estop);
-    estopBtn.textContent = state.estop ? '已急停 · 点击解除' : 'E-STOP 急停';
+    estopBtn.textContent = state.estop ? '已急停' : '急停';
     if (state.estop) {
-      resetSteer();
-      resetSpeed();
+      steerStick.reset();
+      speedStick.reset();
       sendLine('E:1');
     } else {
       sendLine('E:0');
@@ -938,15 +1010,15 @@
   // Oscilloscope
   const chToggles = $('chToggles');
   CHANNELS.forEach(ch => {
-    const tag = document.createElement('div');
-    tag.className = 'ch-tag' + (ch.on ? '' : ' off');
-    tag.innerHTML = `<span class="sw" style="background:${ch.color}"></span>${ch.label}`;
-    tag.addEventListener('click', () => {
+    const pill = document.createElement('div');
+    pill.className = 'ch-pill' + (ch.on ? '' : ' off');
+    pill.innerHTML = `<span class="ch-dot" style="background:${ch.color}"></span>${ch.label}`;
+    pill.addEventListener('click', () => {
       ch.on = !ch.on;
-      tag.classList.toggle('off', !ch.on);
+      pill.classList.toggle('off', !ch.on);
       drawScope();
     });
-    chToggles.appendChild(tag);
+    chToggles.appendChild(pill);
   });
 
   $('pauseScopeBtn').addEventListener('click', e => {
@@ -971,16 +1043,16 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const w = rect.width, h = rect.height;
 
-    ctx.fillStyle = '#faf9f5';
+    ctx.fillStyle = '#FAFAFC';
     ctx.fillRect(0, 0, w, h);
 
-    ctx.strokeStyle = '#ebe8e0';
+    ctx.strokeStyle = '#EFEFF4';
     ctx.lineWidth = 1;
     for (let i = 1; i < 4; i++) {
       const y = (h / 4) * i;
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
     }
-    ctx.strokeStyle = '#c9c4b8';
+    ctx.strokeStyle = '#D1D1D6';
     ctx.setLineDash([3, 3]);
     ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
     ctx.setLineDash([]);
@@ -990,15 +1062,15 @@
     active.forEach(ch => { for (const v of ch.data) if (Math.abs(v) > maxAbs) maxAbs = Math.abs(v); });
     maxAbs = Math.ceil(maxAbs * 1.15);
 
-    ctx.fillStyle = '#8f8a80';
-    ctx.font = '600 10px ui-monospace, monospace';
+    ctx.fillStyle = '#8E8E93';
+    ctx.font = '500 10px ui-monospace, monospace';
     ctx.fillText(`+${maxAbs}`, 6, 13);
     ctx.fillText(`-${maxAbs}`, 6, h - 5);
 
     active.forEach(ch => {
       if (ch.data.length < 2) return;
       ctx.strokeStyle = ch.color;
-      ctx.lineWidth = 1.8;
+      ctx.lineWidth = 2;
       ctx.lineJoin = 'round';
       ctx.beginPath();
       const stepX = w / (MAX_POINTS - 1);
@@ -1018,18 +1090,18 @@
     pidContainer.innerHTML = '';
     PID_CONFIG.forEach(cfg => {
       const card = document.createElement('div');
-      card.className = 'module';
+      card.className = 'card';
       card.innerHTML = `
-        <div class="mod-head">
-          <span class="micro-label" style="color:var(--ink)">${cfg.name}</span>
-          <button class="hw-btn solid" data-send-pid="${cfg.id}">下发</button>
+        <div class="card-hdr" style="margin-bottom:6px">
+          <span class="card-title">${cfg.name}</span>
+          <button class="ios-btn primary" data-send-pid="${cfg.id}">下发</button>
         </div>
         ${['kp','ki','kd'].map((k, idx) => `
           <div class="pid-row">
             <label>${k.toUpperCase()}</label>
             <input type="range" id="r_${cfg.id}_${k}" min="${cfg.min[idx]}" max="${cfg.max[idx]}" step="${cfg.step[idx]}" value="${cfg[k]}" />
             <input type="number" id="n_${cfg.id}_${k}" step="${cfg.step[idx]}" value="${cfg[k]}" />
-            <button data-bump="${cfg.id}:${k}:-${cfg.step[idx]}:${cfg.min[idx]}:${cfg.max[idx]}">-</button>
+            <button data-bump="${cfg.id}:${k}:-${cfg.step[idx]}:${cfg.min[idx]}:${cfg.max[idx]}">−</button>
             <button data-bump="${cfg.id}:${k}:${cfg.step[idx]}:${cfg.min[idx]}:${cfg.max[idx]}">+</button>
           </div>
         `).join('')}
@@ -1096,12 +1168,12 @@
       addLog('SYS', '模拟模式开启');
       simTimer = setInterval(() => {
         simT += 0.05;
-        const target = state.estop ? 32 : (-2.1 + state.throttle * 0.12);
+        const target = state.estop ? 32 : (-2.1 + state.throttle * 0.14);
         simGyro += ((target - simRoll) * 18 - simGyro * 3.2 + (Math.random() - 0.5) * 3) * 0.05;
         simRoll += simGyro * 0.05;
-        simVel += ((state.estop ? 0 : state.throttle * 0.018) - simVel) * 0.14;
-        const diff = state.estop ? 0 : state.turn * 0.006;
-        $('mPitch2').textContent = `${(simRoll * 0.15).toFixed(1)}°`;
+        simVel += ((state.estop ? 0 : state.throttle * 0.022) - simVel) * 0.16;
+        const diff = state.estop ? 0 : state.turn * 0.008;
+        $('mPitch2').textContent = (simRoll * 0.15).toFixed(1);
         updateTelemetry(simRoll, simGyro, simVel + diff, simVel - diff, 11.45 - 0.04 * Math.abs(state.throttle / 100));
       }, 50);
     } else {
@@ -1111,8 +1183,12 @@
   }
   simBtn.addEventListener('click', toggleSim);
 
-  window.addEventListener('resize', () => { resetSteer(); resetSpeed(); drawScope(); });
-  drawScope();
+  // Never reset an active stick when mobile browser address bar resizes!
+  window.addEventListener('resize', () => {
+    if (!steerStick.isActive()) steerStick.reset();
+    if (!speedStick.isActive()) speedStick.reset();
+    if ($('tab-chart').classList.contains('active')) drawScope();
+  });
 })();
 </script>
 </body>

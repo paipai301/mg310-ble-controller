@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#f4f6fa" />
+<title>MG310 平衡小车控制台</title>
+<style>
+  :root {
+    --bg: #f4f6fa;
+    --surface: #ffffff;
+    --surface-soft: #f8fafc;
+    --surface-tint: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-2: #475569;
+    --muted: #64748b;
+    --accent: #0284c7;
+    --accent-soft: #e0f2fe;
+    --green: #059669;
+    --green-soft: #d1fae5;
+    --violet: #7c3aed;
+    --violet-soft: #ede9fe;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --red: #dc2626;
+    --red-soft: #fee2e2;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.04);
+    --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+    --radius: 16px;
+    --radius-sm: 12px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+    height: 100%;
+  }
+
+  body {
+    display: flex; flex-direction: column;
+    max-width: 720px; margin: 0 auto;
+  }
+
+  /* Top Header */
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    gap: 10px; flex-wrap: wrap;
+    position: sticky; top: 0; z-index: 20;
+  }
+
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #cbd5e1; transition: all .25s ease;
+    flex-shrink: 0;
+  }
+  .dot.ok { background: var(--green); box-shadow: 0 0 0 4px var(--green-soft); }
+  .dot.sim { background: var(--amber); box-shadow: 0 0 0 4px var(--amber-soft); }
+
+  .title { font-size: 16px; font-weight: 700; letter-spacing: -0.2px; color: var(--text); }
+  .sub { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+
+  .hdr-actions { display: flex; align-items: center; gap: 8px; }
+  .pill {
+    font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px;
+    background: var(--surface-tint); border: 1px solid var(--border);
+    color: var(--text-2); font-variant-numeric: tabular-nums;
+  }
+  .pill.low { color: var(--red); border-color: #fca5a5; background: var(--red-soft); }
+
+  .btn {
+    border: 1px solid var(--border-strong); background: var(--surface);
+    color: var(--text); padding: 7px 13px; border-radius: 10px;
+    font-size: 12.5px; font-weight: 600; cursor: pointer;
+    transition: transform .08s ease, background .15s ease, box-shadow .15s ease;
+  }
+  .btn:active { transform: scale(.96); }
+  .btn.primary {
+    background: var(--accent); border-color: var(--accent); color: #fff;
+    box-shadow: 0 2px 8px rgba(2, 132, 199, 0.25);
+  }
+  .btn.danger {
+    background: var(--red); border-color: var(--red); color: #fff;
+    box-shadow: 0 2px 8px rgba(220, 38, 38, 0.22);
+  }
+  .btn.soft {
+    background: var(--surface-tint); border-color: transparent; color: var(--text-2);
+  }
+  .btn.small { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+
+  /* Segmented Navigation */
+  .nav-wrap {
+    padding: 10px 14px 4px;
+    background: var(--bg);
+  }
+  nav.tabs {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+    background: #e9eef5; padding: 4px; border-radius: 12px;
+  }
+  nav.tabs button {
+    background: transparent; border: none; color: var(--muted);
+    padding: 8px 4px; font-size: 13px; font-weight: 600;
+    border-radius: 9px; cursor: pointer; transition: all .18s ease;
+  }
+  nav.tabs button.active {
+    background: var(--surface); color: var(--accent);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+  }
+
+  /* Main Container */
+  main { flex: 1; overflow-y: auto; padding: 10px 14px 28px; }
+  .panel { display: none; flex-direction: column; gap: 12px; }
+  .panel.active { display: flex; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .card-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 13.5px; font-weight: 700; color: var(--text);
+    display: flex; align-items: center; gap: 7px;
+  }
+  .card-title::before {
+    content: ""; width: 4px; height: 14px; border-radius: 4px;
+    background: var(--accent); display: inline-block;
+  }
+  .card-meta {
+    font-size: 11.5px; font-weight: 600; color: var(--muted);
+    background: var(--surface-tint); padding: 3px 9px; border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Telemetry HUD */
+  .hud-row {
+    display: grid; grid-template-columns: 116px 1fr;
+    gap: 12px; align-items: stretch;
+  }
+  .horizon-box {
+    width: 116px; min-height: 124px; border-radius: 14px;
+    background: linear-gradient(180deg, #f0f9ff 0%, #f8fafc 74%, #e2e8f0 74%, #eef2f7 100%);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .metric {
+    background: var(--surface-soft);
+    border-radius: var(--radius-sm);
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .metric .k {
+    font-size: 11.5px; font-weight: 600; color: var(--muted);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .metric .v {
+    font-size: 21px; font-weight: 700; letter-spacing: -0.4px;
+    font-variant-numeric: tabular-nums; margin-top: 3px; line-height: 1.15;
+  }
+  .metric .u { font-size: 11.5px; color: var(--muted); font-weight: 500; margin-left: 2px; }
+
+  .c-blue { color: var(--accent); }
+  .c-violet { color: var(--violet); }
+  .c-green { color: var(--green); }
+  .c-amber { color: var(--amber); }
+
+  /* Control Section */
+  .ctrl-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 14px; align-items: center;
+  }
+  @media (max-width: 420px) {
+    .ctrl-grid { grid-template-columns: 1fr; }
+  }
+
+  .joy-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .joy-base {
+    width: 176px; height: 176px; border-radius: 50%;
+    background: radial-gradient(circle at center, #ffffff 0%, #eef2f7 72%, #e2e8f0 100%);
+    border: 2px solid var(--border-strong);
+    position: relative; touch-action: none;
+    box-shadow: inset 0 4px 12px rgba(15, 23, 42, 0.06);
+  }
+  .joy-cross-h, .joy-cross-v {
+    position: absolute; background: rgba(100, 116, 139, 0.22); pointer-events: none;
+  }
+  .joy-cross-h { left: 12%; right: 12%; top: 50%; height: 1px; }
+  .joy-cross-v { top: 12%; bottom: 12%; left: 50%; width: 1px; }
+  .joy-knob {
+    width: 58px; height: 58px; border-radius: 50%;
+    background: linear-gradient(145deg, #38bdf8, #0284c7);
+    border: 3px solid #ffffff; position: absolute;
+    left: 50%; top: 50%; transform: translate(-50%, -50%);
+    box-shadow: 0 6px 16px rgba(2, 132, 199, 0.35); pointer-events: none;
+  }
+  .joy-readout {
+    font-size: 12px; font-weight: 600; color: var(--text-2);
+    background: var(--surface-tint); padding: 4px 12px; border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* D-Pad & E-Stop */
+  .dpad-wrap { display: flex; flex-direction: column; gap: 12px; align-items: center; }
+  .dpad {
+    display: grid; grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(3, 48px);
+    gap: 7px;
+  }
+  .dpad button {
+    border-radius: 12px; border: 1px solid var(--border-strong);
+    background: var(--surface-soft); color: var(--text);
+    font-size: 16px; font-weight: 700; cursor: pointer;
+    touch-action: none; user-select: none;
+    box-shadow: 0 2px 4px rgba(15, 23, 42, 0.04);
+    transition: all .08s ease;
+  }
+  .dpad button:active, .dpad button.pressed {
+    background: var(--accent); border-color: var(--accent); color: #fff;
+    transform: scale(.95);
+  }
+  .dpad .empty { visibility: hidden; }
+  .dpad .stop-btn { background: var(--surface-tint); font-size: 13px; color: var(--text-2); }
+
+  .estop-btn {
+    width: 100%; max-width: 196px; padding: 12px 14px; border-radius: 12px;
+    font-size: 14.5px; font-weight: 700; letter-spacing: .5px;
+    border: 1.5px solid #fca5a5; background: var(--red-soft); color: var(--red);
+    cursor: pointer; transition: all .15s ease;
+  }
+  .estop-btn.engaged {
+    background: var(--red); border-color: var(--red); color: #fff;
+    box-shadow: 0 4px 16px rgba(220, 38, 38, 0.35);
+    animation: pulse 1.1s infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .82; } }
+
+  .speed-row {
+    display: flex; align-items: center; gap: 10px;
+    margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);
+    font-size: 12.5px; font-weight: 600; color: var(--text-2);
+  }
+  .speed-row input[type=range] { flex: 1; accent-color: var(--accent); }
+
+  /* Scope Canvas */
+  canvas.scope {
+    width: 100%; height: 230px; display: block;
+    background: #fcfdff; border-radius: 12px; border: 1px solid var(--border);
+  }
+  canvas.mini-scope { height: 112px; }
+  .ch-toggles { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+  .ch-chip {
+    display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600;
+    padding: 5px 10px; border-radius: 999px; background: var(--surface-soft);
+    border: 1px solid var(--border-strong); color: var(--text);
+    cursor: pointer; user-select: none; transition: opacity .15s;
+  }
+  .ch-chip.off { opacity: .42; background: var(--surface-tint); }
+  .swatch { width: 9px; height: 9px; border-radius: 50%; }
+
+  /* PID Controls */
+  .pid-row {
+    display: grid; grid-template-columns: 32px 1fr 72px 30px 30px;
+    gap: 7px; align-items: center; margin-bottom: 10px;
+  }
+  .pid-row:last-child { margin-bottom: 0; }
+  .pid-row label { font-size: 12.5px; font-weight: 700; color: var(--text-2); }
+  .pid-row input[type=range] { width: 100%; accent-color: var(--accent); }
+  .pid-row input[type=number] {
+    width: 100%; background: var(--surface-soft); color: var(--text);
+    border: 1px solid var(--border-strong); border-radius: 8px; padding: 5px 6px;
+    font-size: 12.5px; font-weight: 600; text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .pid-row button {
+    height: 28px; border-radius: 8px; border: 1px solid var(--border-strong);
+    background: var(--surface-soft); color: var(--text);
+    font-weight: 700; cursor: pointer;
+  }
+  .pid-row button:active { background: var(--accent-soft); color: var(--accent); }
+
+  /* Terminal */
+  .log-box {
+    height: 230px; overflow-y: auto; background: #f8fafc;
+    border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+    font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
+    font-size: 11.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-all;
+  }
+  .log-tx { color: #0369a1; }
+  .log-rx { color: #047857; }
+  .log-sys { color: #b45309; }
+
+  .tx-bar { display: flex; gap: 8px; margin-top: 10px; }
+  .tx-bar input {
+    flex: 1; background: var(--surface-soft); color: var(--text);
+    border: 1px solid var(--border-strong); border-radius: 10px;
+    padding: 9px 12px; font-size: 13px; outline: none;
+  }
+  .tx-bar input:focus { border-color: var(--accent); background: #fff; }
+
+  .hint { font-size: 12px; color: var(--muted); line-height: 1.65; }
+  code {
+    background: var(--surface-tint); padding: 2px 6px; border-radius: 5px;
+    color: var(--accent); font-family: ui-monospace, Consolas, monospace; font-size: 11.5px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="dot" id="connDot"></span>
+    <div>
+      <div class="title">MG310 平衡小车</div>
+      <div class="sub" id="connText">未连接 · BLE 控制台</div>
+    </div>
+  </div>
+  <div class="hdr-actions">
+    <span class="pill" id="voltPill">--.- V</span>
+    <button class="btn soft small" id="simBtn">模拟</button>
+    <button class="btn primary small" id="connBtn">连接蓝牙</button>
+  </div>
+</header>
+
+<div class="nav-wrap">
+  <nav class="tabs">
+    <button class="active" data-tab="ctrl">操控监测</button>
+    <button data-tab="chart">实时波形</button>
+    <button data-tab="pid">PID 调参</button>
+    <button data-tab="term">终端设置</button>
+  </nav>
+</div>
+
+<main>
+  <!-- TAB 1: Control & Live HUD -->
+  <section class="panel active" id="tab-ctrl">
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">实时姿态与编码器</span>
+        <span class="card-meta" id="hzBadge">0 Hz</span>
+      </div>
+      <div class="hud-row">
+        <div class="horizon-box">
+          <svg viewBox="0 0 100 100" width="104" height="104">
+            <line x1="6" y1="80" x2="94" y2="80" stroke="#94a3b8" stroke-width="1.5" />
+            <line x1="50" y1="12" x2="50" y2="74" stroke="#cbd5e1" stroke-dasharray="3,3" stroke-width="1.2" />
+            <g id="carSvg" transform="rotate(0 50 72)">
+              <rect x="41" y="20" width="18" height="48" rx="5" fill="#ffffff" stroke="#0284c7" stroke-width="2.2" />
+              <circle cx="50" cy="29" r="3.2" fill="#10b981" />
+              <line x1="50" y1="20" x2="50" y2="11" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" />
+            </g>
+            <circle cx="50" cy="72" r="9.5" fill="#f8fafc" stroke="#475569" stroke-width="2.6" />
+            <circle cx="50" cy="72" r="2.8" fill="#0284c7" />
+            <text id="pitchSvgTxt" x="50" y="95" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="700">0.0°</text>
+          </svg>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric">
+            <div class="k"><span>横滚 R</span><span>P <span id="mPitch2">0.0</span>°</span></div>
+            <div class="v c-blue"><span id="mPitch">0.00</span><span class="u">°</span></div>
+          </div>
+          <div class="metric">
+            <div class="k"><span>角速度 GX</span></div>
+            <div class="v c-violet"><span id="mGyro">0.0</span><span class="u">°/s</span></div>
+          </div>
+          <div class="metric">
+            <div class="k"><span>左轮速</span><span>r/s</span></div>
+            <div class="v c-green"><span id="mVelL">0.00</span></div>
+          </div>
+          <div class="metric">
+            <div class="k"><span>右轮速</span><span>r/s</span></div>
+            <div class="v c-amber"><span id="mVelR">0.00</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">实时缩略波形</span>
+        <span class="card-meta">蓝 Roll · 绿 EncA</span>
+      </div>
+      <canvas class="scope mini-scope" id="miniScope"></canvas>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">驾驶遥控</span>
+        <span class="card-meta" id="cmdPreview">C:0,0</span>
+      </div>
+      <div class="ctrl-grid">
+        <div class="joy-wrap">
+          <div class="joy-base" id="joyBase">
+            <div class="joy-cross-h"></div>
+            <div class="joy-cross-v"></div>
+            <div class="joy-knob" id="joyKnob"></div>
+          </div>
+          <div class="joy-readout" id="joyReadout">油门 0% · 转向 0%</div>
+        </div>
+        <div class="dpad-wrap">
+          <div class="dpad">
+            <div class="empty"></div>
+            <button data-dir="F">▲</button>
+            <div class="empty"></div>
+            <button data-dir="L">◀</button>
+            <button class="stop-btn" data-dir="S">停</button>
+            <button data-dir="R">▶</button>
+            <div class="empty"></div>
+            <button data-dir="B">▼</button>
+            <div class="empty"></div>
+          </div>
+          <button class="estop-btn" id="estopBtn">急停 E-STOP</button>
+        </div>
+      </div>
+      <div class="speed-row">
+        <span>速度限幅</span>
+        <input type="range" id="speedLimit" min="20" max="100" step="5" value="70" />
+        <span id="speedLimitVal" style="width:38px;text-align:right;color:var(--accent);font-weight:700">70%</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: Full Oscilloscope -->
+  <section class="panel" id="tab-chart">
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">多通道实时示波器</span>
+        <div style="display:flex;gap:6px">
+          <button class="btn soft small" id="pauseScopeBtn">暂停</button>
+          <button class="btn soft small" id="clearScopeBtn">清屏</button>
+        </div>
+      </div>
+      <div class="ch-toggles" id="chToggles"></div>
+      <canvas class="scope" id="fullScope"></canvas>
+      <div class="hint" style="margin-top:10px">
+        自动量程缩放，最近 200 点（20Hz 下约 10 秒窗口）。点击上方通道标签可单独隐藏或显示对应曲线。
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: Online PID Tuner -->
+  <section class="panel" id="tab-pid">
+    <div class="card">
+      <div class="card-head" style="margin-bottom:8px">
+        <span class="card-title">PID 参数管理</span>
+        <div style="display:flex;gap:6px">
+          <button class="btn soft small" id="readPidBtn">读取车端</button>
+          <button class="btn primary small" id="savePidLocalBtn">存本地预设</button>
+        </div>
+      </div>
+      <div class="hint">调整后点击各环右侧 <b>下发</b>，车端将更新 RAM 参数并回传确认（复位后恢复代码默认值）。</div>
+    </div>
+    <div id="pidContainer"></div>
+  </section>
+
+  <!-- TAB 4: Terminal & Settings -->
+  <section class="panel" id="tab-term">
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">蓝牙串口日志</span>
+        <button class="btn soft small" id="clearLogBtn">清空</button>
+      </div>
+      <div class="log-box" id="logBox"></div>
+      <div class="tx-bar">
+        <input id="manualInput" placeholder="输入指令，如 G 或 P:B,18,0,-0.11" />
+        <button class="btn primary" id="manualSendBtn">发送</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head" style="margin-bottom:8px">
+        <span class="card-title">BLE 服务设置</span>
+      </div>
+      <div class="tx-bar" style="margin-top:0;margin-bottom:10px">
+        <input id="customUuid" placeholder="可选：自定义 Service UUID（默认已支持 FFE0/FFF0/AE30/NUS）" />
+      </div>
+      <div class="hint">
+        上传帧：<code>T:roll,gx,encA,encB,volt,pitch</code><br/>
+        控制帧：<code>C:thr,trn</code> · <code>E:1/0</code> · <code>P:B/V/T,kp,ki,kd</code> · <code>G</code>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const state = {
+    connected: false,
+    simMode: false,
+    estop: false,
+    maxSpeed: 70,
+    throttle: 0,
+    turn: 0,
+    telemetry: { pitch: 0, gyro: 0, velL: 0, velR: 0, volt: 0 },
+    rxCount: 0,
+    scopePaused: false,
+    rxBuf: '',
+    device: null,
+    server: null,
+    txChar: null,
+    rxChar: null,
+    txQueue: Promise.resolve(),
+  };
+
+  const CHANNELS = [
+    { key: 'pitch', label: 'Roll R (°)', color: '#0284c7', on: true,  data: [] },
+    { key: 'gyro',  label: 'GX (°/s)',   color: '#7c3aed', on: true,  data: [] },
+    { key: 'velL',  label: 'Enc A',      color: '#059669', on: true,  data: [] },
+    { key: 'velR',  label: 'Enc B',      color: '#d97706', on: false, data: [] },
+  ];
+  const MAX_POINTS = 200;
+
+  const PID_CONFIG = [
+    { id: 'B', name: '直立环 (Balance: Kp / Kd)', kp: 28.0,  ki: 0,    kd: 0.14, min: [-300, -20, -5],  max: [300, 20, 5],   step: [1, 0.05, 0.01] },
+    { id: 'V', name: '速度环 (Velocity: Kp / Ki)', kp: 6.0,   ki: 0.08, kd: 0,    min: [-300, -20, -5],  max: [300, 20, 5],   step: [0.5, 0.02, 0.05] },
+    { id: 'T', name: '差速环 (Turn: Kp / Ki)',     kp: 80.0,  ki: 5.0,  kd: 0,    min: [-300, -100, -10], max: [300, 100, 10], step: [5, 1, 0.1] },
+  ];
+
+  try {
+    const saved = JSON.parse(localStorage.getItem('balance_car_pid_v1') || 'null');
+    if (Array.isArray(saved)) {
+      saved.forEach((s, i) => {
+        if (PID_CONFIG[i] && s.id === PID_CONFIG[i].id) {
+          PID_CONFIG[i].kp = s.kp; PID_CONFIG[i].ki = s.ki; PID_CONFIG[i].kd = s.kd;
+        }
+      });
+    }
+  } catch {}
+
+  const $ = id => document.getElementById(id);
+  const connDot = $('connDot'), connText = $('connText'), connBtn = $('connBtn');
+  const simBtn = $('simBtn'), voltPill = $('voltPill'), hzBadge = $('hzBadge');
+  const logBox = $('logBox');
+
+  function addLog(dir, text) {
+    const line = document.createElement('div');
+    line.className = dir === 'TX' ? 'log-tx' : dir === 'RX' ? 'log-rx' : 'log-sys';
+    const ts = new Date().toTimeString().slice(0, 8);
+    line.textContent = `[${ts}] ${dir}: ${text}`;
+    logBox.appendChild(line);
+    while (logBox.children.length > 150) logBox.removeChild(logBox.firstChild);
+    logBox.scrollTop = logBox.scrollHeight;
+  }
+
+  document.querySelectorAll('nav.tabs button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('nav.tabs button').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      $('tab-' + btn.dataset.tab).classList.add('active');
+      drawScopes();
+    });
+  });
+
+  const COMMON_SERVICES = [
+    0xffe0, 0xfff0, 0xff00, 0xae30, 0xae00, 0x18f0,
+    '6e400001-b5a3-f393-e0a9-e50e24dcca9e',
+    '0000ffe0-0000-1000-8000-00805f9b34fb',
+    '0000fff0-0000-1000-8000-00805f9b34fb',
+    '0000ae30-0000-1000-8000-00805f9b34fb',
+  ];
+
+  async function connectBLE() {
+    if (!navigator.bluetooth) {
+      alert('当前浏览器不支持 Web Bluetooth。\n请使用安卓 Chrome/Edge 或 iOS Bluefy 通过 HTTPS 打开。');
+      return;
+    }
+    if (state.simMode) toggleSim();
+
+    const optServices = [...COMMON_SERVICES];
+    const custom = $('customUuid').value.trim();
+    if (custom) {
+      optServices.push(custom.startsWith('0x') ? parseInt(custom, 16) : custom.toLowerCase());
+    }
+
+    try {
+      addLog('SYS', '正在扫描 BLE 设备...');
+      const device = await navigator.bluetooth.requestDevice({
+        acceptAllDevices: true,
+        optionalServices: optServices,
+      });
+      state.device = device;
+      device.addEventListener('gattserverdisconnected', onDisconnected);
+
+      addLog('SYS', `正在连接 ${device.name || device.id}...`);
+      const server = await device.gatt.connect();
+      state.server = server;
+
+      const services = await server.getPrimaryServices();
+      let txChar = null, rxChar = null;
+
+      for (const svc of services) {
+        addLog('SYS', `发现服务: ${svc.uuid}`);
+        const chars = await svc.getCharacteristics();
+        for (const ch of chars) {
+          const p = ch.properties;
+          if (!rxChar && (p.notify || p.indicate)) rxChar = ch;
+          if (!txChar && (p.writeWithoutResponse || p.write)) txChar = ch;
+        }
+      }
+
+      if (!txChar && !rxChar) {
+        throw new Error('未找到可读写/通知的串口特征值');
+      }
+
+      state.txChar = txChar;
+      state.rxChar = rxChar;
+
+      if (rxChar) {
+        await rxChar.startNotifications();
+        rxChar.addEventListener('characteristicvaluechanged', onBleData);
+        addLog('SYS', `通知接收已开启: ${rxChar.uuid}`);
+      }
+      if (txChar) {
+        addLog('SYS', `发送通道已绑定: ${txChar.uuid}`);
+      }
+
+      state.connected = true;
+      updateConnUI();
+      addLog('SYS', `连接成功：${device.name || 'BLE设备'}`);
+      sendLine('G');
+    } catch (err) {
+      addLog('SYS', `连接失败: ${err.message}`);
+      if (state.device && state.device.gatt.connected) state.device.gatt.disconnect();
+    }
+  }
+
+  function disconnectBLE() {
+    if (state.device && state.device.gatt.connected) state.device.gatt.disconnect();
+    else onDisconnected();
+  }
+
+  function onDisconnected() {
+    state.connected = false;
+    state.txChar = null;
+    state.rxChar = null;
+    updateConnUI();
+    addLog('SYS', '蓝牙已断开');
+  }
+
+  function updateConnUI() {
+    if (state.connected) {
+      connDot.className = 'dot ok';
+      connText.textContent = `已连接 · ${state.device?.name || 'HC-05'}`;
+      connBtn.textContent = '断开';
+      connBtn.className = 'btn danger small';
+    } else if (state.simMode) {
+      connDot.className = 'dot sim';
+      connText.textContent = '模拟演示中';
+      connBtn.textContent = '连接蓝牙';
+      connBtn.className = 'btn primary small';
+    } else {
+      connDot.className = 'dot';
+      connText.textContent = '未连接 · BLE 控制台';
+      connBtn.textContent = '连接蓝牙';
+      connBtn.className = 'btn primary small';
+    }
+  }
+
+  connBtn.addEventListener('click', () => {
+    if (state.connected) disconnectBLE();
+    else connectBLE();
+  });
+
+  const encoder = new TextEncoder();
+  const decoder = new TextDecoder();
+
+  function sendLine(str) {
+    const clean = str.trim();
+    if (!clean) return;
+    const payload = clean + '\n';
+
+    if (state.simMode) {
+      addLog('TX', clean);
+      handleSimCommand(clean);
+      return;
+    }
+    if (!state.connected || !state.txChar) return;
+
+    const bytes = encoder.encode(payload);
+    state.txQueue = state.txQueue.then(async () => {
+      try {
+        for (let i = 0; i < bytes.length; i += 20) {
+          const chunk = bytes.slice(i, i + 20);
+          if (state.txChar.properties.writeWithoutResponse) {
+            await state.txChar.writeValueWithoutResponse(chunk);
+          } else {
+            await state.txChar.writeValue(chunk);
+          }
+        }
+        if (!clean.startsWith('C:')) addLog('TX', clean);
+      } catch (e) {
+        addLog('SYS', `发送错误: ${e.message}`);
+      }
+    });
+  }
+
+  function onBleData(ev) {
+    const str = decoder.decode(ev.target.value);
+    state.rxBuf += str;
+    let idx;
+    while ((idx = state.rxBuf.indexOf('\n')) >= 0) {
+      const line = state.rxBuf.slice(0, idx).trim();
+      state.rxBuf = state.rxBuf.slice(idx + 1);
+      if (line) parseIncomingLine(line);
+    }
+    if (state.rxBuf.length > 256) state.rxBuf = '';
+  }
+
+  function parseIncomingLine(line) {
+    if (line.startsWith('T:')) {
+      const parts = line.slice(2).split(',').map(Number);
+      if (parts.length >= 5 && parts.every(n => !Number.isNaN(n))) {
+        const [rollVal, gyro, velL, velR, volt, pitch2] = parts;
+        if (pitch2 !== undefined && !Number.isNaN(pitch2)) {
+          $('mPitch2').textContent = pitch2.toFixed(1);
+        }
+        updateTelemetry(rollVal, gyro, velL, velR, volt);
+      }
+      return;
+    }
+    addLog('RX', line);
+    if (line.startsWith('P:')) {
+      const parts = line.slice(2).split(',');
+      const cfg = PID_CONFIG.find(c => c.id === parts[0]);
+      if (cfg && parts.length >= 4) {
+        cfg.kp = parseFloat(parts[1]) || 0;
+        cfg.ki = parseFloat(parts[2]) || 0;
+        cfg.kd = parseFloat(parts[3]) || 0;
+        syncPidInputs(cfg.id);
+      }
+    }
+  }
+
+  function updateTelemetry(pitch, gyro, velL, velR, volt) {
+    state.telemetry = { pitch, gyro, velL, velR, volt };
+    state.rxCount++;
+
+    $('mPitch').textContent = pitch.toFixed(2);
+    $('mGyro').textContent = gyro.toFixed(1);
+    $('mVelL').textContent = velL.toFixed(2);
+    $('mVelR').textContent = velR.toFixed(2);
+    voltPill.textContent = volt > 0.1 ? `${volt.toFixed(2)} V` : 'USB供电';
+    voltPill.classList.toggle('low', volt > 0.5 && volt < 10.8);
+
+    const clamped = Math.max(-45, Math.min(45, pitch));
+    $('carSvg').setAttribute('transform', `rotate(${clamped.toFixed(1)} 50 72)`);
+    $('pitchSvgTxt').textContent = `${pitch.toFixed(1)}°`;
+
+    if (!state.scopePaused) {
+      CHANNELS.forEach(ch => {
+        ch.data.push(state.telemetry[ch.key]);
+        if (ch.data.length > MAX_POINTS) ch.data.shift();
+      });
+      drawScopes();
+    }
+  }
+
+  setInterval(() => {
+    hzBadge.textContent = `${state.rxCount} Hz`;
+    state.rxCount = 0;
+  }, 1000);
+
+  // Virtual Joystick
+  const joyBase = $('joyBase'), joyKnob = $('joyKnob');
+  let joyActive = false, joyPtrId = null, lastJoySend = 0;
+
+  function setJoystick(nx, ny, forceSend = false) {
+    const maxR = joyBase.clientWidth / 2 - 29;
+    joyKnob.style.left = `${joyBase.clientWidth / 2 + nx * maxR}px`;
+    joyKnob.style.top = `${joyBase.clientHeight / 2 - ny * maxR}px`;
+
+    const dead = 0.08;
+    const tx = Math.abs(nx) < dead ? 0 : nx;
+    const ty = Math.abs(ny) < dead ? 0 : ny;
+
+    const thr = Math.round(ty * state.maxSpeed);
+    const trn = Math.round(tx * state.maxSpeed);
+    state.throttle = thr;
+    state.turn = trn;
+
+    $('joyReadout').textContent = `油门 ${thr}% · 转向 ${trn}%`;
+    $('cmdPreview').textContent = `C:${thr},${trn}`;
+
+    const now = performance.now();
+    if (forceSend || now - lastJoySend >= 50) {
+      lastJoySend = now;
+      sendLine(`C:${thr},${trn}`);
+    }
+  }
+
+  function handleJoyPointer(e) {
+    const rect = joyBase.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const maxR = rect.width / 2 - 29;
+    let dx = e.clientX - cx;
+    let dy = cy - e.clientY;
+    const dist = Math.hypot(dx, dy);
+    if (dist > maxR) { dx = dx / dist * maxR; dy = dy / dist * maxR; }
+    setJoystick(dx / maxR, dy / maxR);
+  }
+
+  joyBase.addEventListener('pointerdown', e => {
+    if (state.estop) return;
+    joyActive = true;
+    joyPtrId = e.pointerId;
+    joyBase.setPointerCapture(e.pointerId);
+    handleJoyPointer(e);
+  });
+  joyBase.addEventListener('pointermove', e => {
+    if (!joyActive || e.pointerId !== joyPtrId) return;
+    handleJoyPointer(e);
+  });
+  function releaseJoy() {
+    if (!joyActive) return;
+    joyActive = false;
+    joyPtrId = null;
+    setJoystick(0, 0, true);
+  }
+  joyBase.addEventListener('pointerup', releaseJoy);
+  joyBase.addEventListener('pointercancel', releaseJoy);
+
+  document.querySelectorAll('.dpad button[data-dir]').forEach(btn => {
+    const dir = btn.dataset.dir;
+    const press = () => {
+      if (state.estop && dir !== 'S') return;
+      btn.classList.add('pressed');
+      if (dir === 'F') setJoystick(0, 1, true);
+      else if (dir === 'B') setJoystick(0, -1, true);
+      else if (dir === 'L') setJoystick(-1, 0, true);
+      else if (dir === 'R') setJoystick(1, 0, true);
+      else setJoystick(0, 0, true);
+    };
+    const release = () => {
+      btn.classList.remove('pressed');
+      if (dir !== 'S') setJoystick(0, 0, true);
+    };
+    btn.addEventListener('pointerdown', press);
+    btn.addEventListener('pointerup', release);
+    btn.addEventListener('pointerleave', release);
+    btn.addEventListener('pointercancel', release);
+  });
+
+  const estopBtn = $('estopBtn');
+  estopBtn.addEventListener('click', () => {
+    state.estop = !state.estop;
+    estopBtn.classList.toggle('engaged', state.estop);
+    estopBtn.textContent = state.estop ? '已急停（点击解除）' : '急停 E-STOP';
+    if (state.estop) {
+      setJoystick(0, 0, false);
+      sendLine('E:1');
+    } else {
+      sendLine('E:0');
+    }
+  });
+
+  $('speedLimit').addEventListener('input', e => {
+    state.maxSpeed = Number(e.target.value);
+    $('speedLimitVal').textContent = `${state.maxSpeed}%`;
+  });
+
+  // Oscilloscope (Light theme crisp rendering)
+  const chToggles = $('chToggles');
+  CHANNELS.forEach(ch => {
+    const chip = document.createElement('div');
+    chip.className = 'ch-chip' + (ch.on ? '' : ' off');
+    chip.innerHTML = `<span class="swatch" style="background:${ch.color}"></span>${ch.label}`;
+    chip.addEventListener('click', () => {
+      ch.on = !ch.on;
+      chip.classList.toggle('off', !ch.on);
+      drawScopes();
+    });
+    chToggles.appendChild(chip);
+  });
+
+  $('pauseScopeBtn').addEventListener('click', e => {
+    state.scopePaused = !state.scopePaused;
+    e.target.textContent = state.scopePaused ? '继续' : '暂停';
+  });
+  $('clearScopeBtn').addEventListener('click', () => {
+    CHANNELS.forEach(c => c.data.length = 0);
+    drawScopes();
+  });
+
+  function renderCanvas(canvas, activeChannels) {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+    const dpr = window.devicePixelRatio || 1;
+    if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const w = rect.width, h = rect.height;
+
+    ctx.fillStyle = '#fcfdff';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = '#edf2f7';
+    ctx.lineWidth = 1;
+    for (let i = 1; i < 4; i++) {
+      const y = (h / 4) * i;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
+    ctx.setLineDash([]);
+
+    let maxAbs = 10;
+    activeChannels.forEach(ch => {
+      for (const v of ch.data) if (Math.abs(v) > maxAbs) maxAbs = Math.abs(v);
+    });
+    maxAbs = Math.ceil(maxAbs * 1.15);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '600 10px ui-monospace, monospace';
+    ctx.fillText(`+${maxAbs}`, 6, 13);
+    ctx.fillText(`-${maxAbs}`, 6, h - 5);
+
+    activeChannels.forEach(ch => {
+      if (ch.data.length < 2) return;
+      ctx.strokeStyle = ch.color;
+      ctx.lineWidth = 2;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      const stepX = w / (MAX_POINTS - 1);
+      const offset = MAX_POINTS - ch.data.length;
+      ch.data.forEach((v, idx) => {
+        const x = (idx + offset) * stepX;
+        const y = h / 2 - (v / maxAbs) * (h / 2 - 8);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    });
+  }
+
+  function drawScopes() {
+    renderCanvas($('miniScope'), [CHANNELS[0], CHANNELS[2]]);
+    renderCanvas($('fullScope'), CHANNELS.filter(c => c.on));
+  }
+
+  // PID UI
+  const pidContainer = $('pidContainer');
+  function buildPidUI() {
+    pidContainer.innerHTML = '';
+    PID_CONFIG.forEach(cfg => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.style.marginBottom = '12px';
+      card.innerHTML = `
+        <div class="card-head">
+          <span class="card-title">${cfg.name}</span>
+          <button class="btn primary small" data-send-pid="${cfg.id}">下发 ${cfg.id} 环</button>
+        </div>
+        ${['kp','ki','kd'].map((k, idx) => `
+          <div class="pid-row">
+            <label>${k.toUpperCase()}</label>
+            <input type="range" id="r_${cfg.id}_${k}" min="${cfg.min[idx]}" max="${cfg.max[idx]}" step="${cfg.step[idx]}" value="${cfg[k]}" />
+            <input type="number" id="n_${cfg.id}_${k}" step="${cfg.step[idx]}" value="${cfg[k]}" />
+            <button data-bump="${cfg.id}:${k}:-${cfg.step[idx]}:${cfg.min[idx]}:${cfg.max[idx]}">-</button>
+            <button data-bump="${cfg.id}:${k}:${cfg.step[idx]}:${cfg.min[idx]}:${cfg.max[idx]}">+</button>
+          </div>
+        `).join('')}
+      `;
+      pidContainer.appendChild(card);
+
+      ['kp','ki','kd'].forEach(k => {
+        const r = $(`r_${cfg.id}_${k}`), n = $(`n_${cfg.id}_${k}`);
+        r.addEventListener('input', () => { cfg[k] = parseFloat(r.value); n.value = cfg[k]; });
+        n.addEventListener('change', () => { cfg[k] = parseFloat(n.value) || 0; r.value = cfg[k]; });
+      });
+
+      card.querySelector(`[data-send-pid="${cfg.id}"]`).addEventListener('click', () => {
+        sendLine(`P:${cfg.id},${cfg.kp.toFixed(2)},${cfg.ki.toFixed(2)},${cfg.kd.toFixed(2)}`);
+      });
+      card.querySelectorAll('[data-bump]').forEach(b => {
+        b.addEventListener('click', () => {
+          const [id, k, delta, lo, hi] = b.dataset.bump.split(':');
+          const next = +(cfg[k] + parseFloat(delta)).toFixed(3);
+          cfg[k] = Math.max(parseFloat(lo), Math.min(parseFloat(hi), next));
+          syncPidInputs(id);
+        });
+      });
+    });
+  }
+
+  function syncPidInputs(id) {
+    const cfg = PID_CONFIG.find(c => c.id === id);
+    if (!cfg) return;
+    ['kp','ki','kd'].forEach(k => {
+      const r = $(`r_${id}_${k}`), n = $(`n_${id}_${k}`);
+      if (r) r.value = cfg[k];
+      if (n) n.value = cfg[k];
+    });
+  }
+  buildPidUI();
+
+  $('readPidBtn').addEventListener('click', () => sendLine('G'));
+  $('savePidLocalBtn').addEventListener('click', () => {
+    localStorage.setItem('balance_car_pid_v1', JSON.stringify(PID_CONFIG.map(({id,kp,ki,kd}) => ({id,kp,ki,kd}))));
+    addLog('SYS', 'PID 参数已保存到本地');
+  });
+
+  $('clearLogBtn').addEventListener('click', () => logBox.innerHTML = '');
+  $('manualSendBtn').addEventListener('click', () => {
+    const v = $('manualInput').value.trim();
+    if (!v) return;
+    sendLine(v);
+    $('manualInput').value = '';
+  });
+  $('manualInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') $('manualSendBtn').click();
+  });
+
+  // Simulation Mode
+  let simTimer = null, simT = 0, simPitch = 0, simGyro = 0, simVel = 0;
+
+  function handleSimCommand(cmd) {
+    if (cmd === 'G') {
+      PID_CONFIG.forEach(c => parseIncomingLine(`P:${c.id},${c.kp},${c.ki},${c.kd}`));
+    }
+  }
+
+  function toggleSim() {
+    if (state.connected) disconnectBLE();
+    state.simMode = !state.simMode;
+    simBtn.textContent = state.simMode ? '退出模拟' : '模拟';
+    updateConnUI();
+    if (state.simMode) {
+      addLog('SYS', '已开启模拟演示模式');
+      simTimer = setInterval(() => {
+        simT += 0.05;
+        const targetPitch = state.estop ? 35 : (state.throttle * 0.12);
+        const err = targetPitch - simPitch;
+        simGyro += (err * 18 - simGyro * 3.2 + (Math.random() - 0.5) * 4) * 0.05;
+        simPitch += simGyro * 0.05;
+        const targetVel = state.estop ? 0 : state.throttle * 0.6;
+        simVel += (targetVel - simVel) * 0.12;
+        const diff = state.estop ? 0 : state.turn * 0.25;
+        const volt = 11.85 - 0.05 * Math.abs(state.throttle / 100) + Math.sin(simT * 0.5) * 0.02;
+        $('mPitch2').textContent = (simPitch * 0.15).toFixed(1);
+        updateTelemetry(simPitch, simGyro, simVel + diff, simVel - diff, volt);
+      }, 50);
+    } else {
+      clearInterval(simTimer);
+      addLog('SYS', '已退出模拟演示模式');
+    }
+  }
+  simBtn.addEventListener('click', toggleSim);
+
+  window.addEventListener('resize', drawScopes);
+  drawScopes();
+})();
+</script>
+</body>
+</html>

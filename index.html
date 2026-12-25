@@ -111,11 +111,35 @@
   .stage-wrap {
     position: relative;
     width: 100%;
-    height: 196px;
-    background: linear-gradient(180deg, #FFFFFF 0%, #F7F8FB 76%, #EFEFF4 100%);
+    height: 212px;
+    background: linear-gradient(180deg, #FFFFFF 0%, #F4F6FA 74%, #EAECEF 100%);
+    touch-action: none;
   }
   #robotAnim {
-    width: 100%; height: 100%; display: block;
+    width: 100%; height: 100%; display: block; cursor: grab;
+  }
+  #robotAnim:active { cursor: grabbing; }
+
+  .cam-pills {
+    position: absolute; bottom: 10px; left: 12px;
+    display: flex; gap: 4px;
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 3px; border-radius: 999px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  }
+  .cam-pills button {
+    border: none; background: transparent; color: var(--ink-2);
+    font-size: 10.5px; font-weight: 600; padding: 4px 9px;
+    border-radius: 999px; cursor: pointer; transition: all .15s;
+  }
+  .cam-pills button.active {
+    background: var(--ink); color: #FFFFFF;
+  }
+  .orbit-hint {
+    position: absolute; bottom: 13px; right: 14px;
+    font-size: 10px; color: var(--ink-3); pointer-events: none;
   }
 
   /* Floating minimalist HUD overlays on stage */
@@ -429,6 +453,13 @@
           <span class="state-badge" id="stateBadge">2 档 · 60%</span>
           <span class="gx-mini">GX <span id="mGyro">0.0</span>°/s</span>
         </div>
+        <div class="cam-pills" id="camPills">
+          <button class="active" data-cam="iso">3D</button>
+          <button data-cam="side">侧视</button>
+          <button data-cam="rear">后视</button>
+          <button data-cam="top">俯视</button>
+        </div>
+        <span class="orbit-hint">拖动旋转视野</span>
       </div>
 
       <div class="hero-metrics">
@@ -631,20 +662,137 @@
     });
   });
 
-  // ===== Full-Width 60fps Live Vehicle Stage (Scrolling Road + Large Robot + Wheel Spokes) =====
+  // ===== Interactive 3D Multi-Viewpoint Self-Balancing Robot Renderer (Zero-CDN 60fps) =====
   const animCanvas = $('robotAnim');
   const ctx = animCanvas.getContext('2d');
-  let visRoll = 0, wheelAngle = 0, roadOffset = 0, lastTs = performance.now();
+  let visRoll = 0, wheelAngleL = 0, wheelAngleR = 0, roadZ = 0, lastTs = performance.now();
+
+  const CAM_PRESETS = {
+    iso:  { yaw: -0.62, pitch: 0.36, dist: 5.4 }, // 3D 斜45°
+    side: { yaw: -1.57, pitch: 0.10, dist: 5.1 }, // 侧视（最直观观察倾角）
+    rear: { yaw:  0.00, pitch: 0.30, dist: 5.2 }, // 后视追尾视角
+    top:  { yaw: -0.35, pitch: 1.18, dist: 5.6 }, // 俯视
+  };
+  const cam = { ...CAM_PRESETS.iso, tYaw: CAM_PRESETS.iso.yaw, tPitch: CAM_PRESETS.iso.pitch, tDist: CAM_PRESETS.iso.dist };
+
+  $('camPills').querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $('camPills').querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const p = CAM_PRESETS[btn.dataset.cam];
+      cam.tYaw = p.yaw; cam.tPitch = p.pitch; cam.tDist = p.dist;
+    });
+  });
+
+  // Touch / Mouse Orbit Drag on 3D Stage
+  let orbitPtr = null, orbitLastX = 0, orbitLastY = 0;
+  animCanvas.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
+  animCanvas.addEventListener('touchmove',  e => e.preventDefault(), { passive: false });
+  animCanvas.addEventListener('pointerdown', e => {
+    orbitPtr = e.pointerId;
+    orbitLastX = e.clientX; orbitLastY = e.clientY;
+    animCanvas.setPointerCapture(e.pointerId);
+    $('camPills').querySelectorAll('button').forEach(b => b.classList.remove('active'));
+  });
+  animCanvas.addEventListener('pointermove', e => {
+    if (e.pointerId !== orbitPtr) return;
+    const dx = e.clientX - orbitLastX;
+    const dy = e.clientY - orbitLastY;
+    orbitLastX = e.clientX; orbitLastY = e.clientY;
+    cam.tYaw += dx * 0.011;
+    cam.tPitch = Math.max(0.06, Math.min(1.42, cam.tPitch + dy * 0.009));
+  });
+  function endOrbit(e) { if (e.pointerId === orbitPtr) orbitPtr = null; }
+  animCanvas.addEventListener('pointerup', endOrbit);
+  animCanvas.addEventListener('pointercancel', endOrbit);
+
+  // 3D Math Helpers (Right-handed: X=Right, Y=Up, Z=Forward)
+  function rotX(p, a) {
+    const c = Math.cos(a), s = Math.sin(a);
+    return [p[0], p[1] * c - p[2] * s, p[1] * s + p[2] * c];
+  }
+  function toCam(p) {
+    // Rotate world around Y by -cam.yaw, then X by -cam.pitch
+    const cy = Math.cos(-cam.yaw), sy = Math.sin(-cam.yaw);
+    const x1 = p[0] * cy + p[2] * sy;
+    const z1 = -p[0] * sy + p[2] * cy;
+    const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+    const y2 = p[1] * cp - z1 * sp;
+    const z2 = p[1] * sp + z1 * cp;
+    return [x1, y2, z2 + cam.dist];
+  }
+  function project(cp, w, h, fov) {
+    const z = Math.max(0.5, cp[2]);
+    const scale = fov / z;
+    return [w * 0.5 + cp[0] * scale, h * 0.60 - cp[1] * scale, z];
+  }
+
+  function shadeColor(rgb, light) {
+    const f = Math.max(0.35, Math.min(1.18, light));
+    return `rgb(${Math.round(rgb[0]*f)},${Math.round(rgb[1]*f)},${Math.round(rgb[2]*f)})`;
+  }
+
+  function addBox(faces, cx, cy, cz, sx, sy, sz, tiltRad, axleY, baseRgb, stroke) {
+    const hx = sx / 2, hy = sy / 2, hz = sz / 2;
+    const raw = [
+      [-hx,-hy,-hz],[hx,-hy,-hz],[hx,hy,-hz],[-hx,hy,-hz],
+      [-hx,-hy, hz],[hx,-hy, hz],[hx,hy, hz],[-hx,hy, hz],
+    ];
+    const verts = raw.map(v => {
+      const shifted = [v[0] + cx, v[1] + cy, v[2] + cz];
+      const r = rotX(shifted, tiltRad);
+      return [r[0], r[1] + axleY, r[2]];
+    });
+    const quads = [
+      [0,3,2,1], [4,5,6,7], [0,1,5,4], [2,3,7,6], [0,4,7,3], [1,2,6,5]
+    ];
+    quads.forEach(q => {
+      const pts = q.map(i => verts[i]);
+      faces.push({ pts, rgb: baseRgb, stroke });
+    });
+  }
+
+  function addWheel(faces, xCenter, radius, width, axleY, spinAngle, accentRgb) {
+    const segs = 14;
+    const xOut = xCenter + (xCenter >= 0 ? width / 2 : -width / 2);
+    const xIn  = xCenter - (xCenter >= 0 ? width / 2 : -width / 2);
+    const ringOut = [], ringIn = [];
+    for (let i = 0; i < segs; i++) {
+      const a = spinAngle + (i / segs) * Math.PI * 2;
+      const y = axleY + Math.sin(a) * radius;
+      const z = Math.cos(a) * radius;
+      ringOut.push([xOut, y, z]);
+      ringIn.push([xIn, y, z]);
+    }
+    // Tire tread segments
+    for (let i = 0; i < segs; i++) {
+      const j = (i + 1) % segs;
+      faces.push({
+        pts: [ringIn[i], ringOut[i], ringOut[j], ringIn[j]],
+        rgb: [46, 48, 54],
+        stroke: 'rgba(255,255,255,0.06)',
+      });
+    }
+    // Outer & inner wheel disks
+    faces.push({ pts: ringOut, rgb: [236, 238, 243], stroke: '#3A3A3C', isRim: true, xSide: xOut, axleY, radius, spinAngle, accentRgb });
+    faces.push({ pts: [...ringIn].reverse(), rgb: [210, 213, 220], stroke: '#48484A' });
+  }
 
   function renderStage(now) {
     const dt = Math.min(0.05, (now - lastTs) / 1000);
     lastTs = now;
 
+    // Smooth camera & physics interpolation
+    cam.yaw   += (cam.tYaw - cam.yaw)     * Math.min(1, dt * 10);
+    cam.pitch += (cam.tPitch - cam.pitch) * Math.min(1, dt * 10);
+    cam.dist  += (cam.tDist - cam.dist)   * Math.min(1, dt * 10);
+
     const targetRoll = state.telemetry.pitch;
     visRoll += (targetRoll - visRoll) * Math.min(1, dt * 16);
+    wheelAngleL += state.telemetry.velL * Math.PI * 2 * dt;
+    wheelAngleR += state.telemetry.velR * Math.PI * 2 * dt;
     const avgVel = 0.5 * (state.telemetry.velL + state.telemetry.velR);
-    wheelAngle += avgVel * Math.PI * 2 * dt;
-    roadOffset = (roadOffset + avgVel * 68 * dt) % 28;
+    roadZ = (roadZ + avgVel * 1.4 * dt) % 0.6;
 
     const rect = animCanvas.getBoundingClientRect();
     if (rect.width > 0 && rect.height > 0) {
@@ -655,172 +803,114 @@
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const w = rect.width, h = rect.height;
+      const fov = Math.min(w, h) * 2.15;
       ctx.clearRect(0, 0, w, h);
 
-      const cx = w * 0.5, wheelY = h - 42, wheelR = 23;
-      const groundY = wheelY + wheelR + 1;
-
-      // Subtle ground plane + scrolling road ticks
-      ctx.strokeStyle = '#D1D1D6';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(16, groundY);
-      ctx.lineTo(w - 16, groundY);
-      ctx.stroke();
-
-      ctx.strokeStyle = 'rgba(142, 142, 147, 0.28)';
-      ctx.lineWidth = 1.5;
-      for (let x = 24 - roadOffset; x < w - 24; x += 28) {
-        if (x < 18 || x > w - 18) continue;
-        ctx.beginPath();
-        ctx.moveTo(x, groundY + 4);
-        ctx.lineTo(x + 10, groundY + 4);
-        ctx.stroke();
+      // 1. 3D Perspective Ground Grid (scrolls along Z with robot speed!)
+      ctx.strokeStyle = 'rgba(142, 142, 147, 0.22)';
+      ctx.lineWidth = 1;
+      const gridHalf = 3.0, step = 0.6;
+      for (let gx = -gridHalf; gx <= gridHalf + 0.01; gx += step) {
+        const p1 = project(toCam([gx, 0, -gridHalf]), w, h, fov);
+        const p2 = project(toCam([gx, 0,  gridHalf]), w, h, fov);
+        ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
+      }
+      for (let gz = -gridHalf - roadZ; gz <= gridHalf + step; gz += step) {
+        if (gz < -gridHalf || gz > gridHalf) continue;
+        const p1 = project(toCam([-gridHalf, 0, gz]), w, h, fov);
+        const p2 = project(toCam([ gridHalf, 0, gz]), w, h, fov);
+        ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
       }
 
-      // Soft contact shadow under wheel
-      const gradShadow = ctx.createRadialGradient(cx, groundY, 2, cx, groundY, 44);
-      gradShadow.addColorStop(0, 'rgba(0, 0, 0, 0.14)');
-      gradShadow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = gradShadow;
+      // Forward arrow on ground (+Z)
+      const a0 = project(toCam([0, 0.01, 0.75]), w, h, fov);
+      const a1 = project(toCam([0, 0.01, 1.35]), w, h, fov);
+      ctx.strokeStyle = 'rgba(0, 122, 255, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(a0[0], a0[1]); ctx.lineTo(a1[0], a1[1]); ctx.stroke();
+
+      // 2. Soft projected shadow on floor (y = 0)
+      const shPts = [[-0.95,0,-0.45],[0.95,0,-0.45],[0.95,0,0.45],[-0.95,0,0.45]].map(p => project(toCam(p), w, h, fov));
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
       ctx.beginPath();
-      ctx.ellipse(cx, groundY, 44, 6, 0, 0, Math.PI * 2);
-      ctx.fill();
+      shPts.forEach((p, i) => i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+      ctx.closePath(); ctx.fill();
 
-      // Graduated precision angle arc (-45..+45 deg)
-      const arcR = 96;
-      ctx.strokeStyle = '#E5E5EA';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(cx, wheelY, arcR, -Math.PI * 0.76, -Math.PI * 0.24);
-      ctx.stroke();
-
-      // Tick marks along arc every 15 deg
-      ctx.strokeStyle = '#C7C7CC';
-      ctx.lineWidth = 1.2;
-      for (let deg = -45; deg <= 45; deg += 15) {
-        const a = -Math.PI / 2 + deg * Math.PI / 180;
-        const r1 = deg === 0 ? arcR - 6 : arcR - 4;
-        const r2 = deg === 0 ? arcR + 6 : arcR + 3;
-        ctx.beginPath();
-        ctx.moveTo(cx + Math.cos(a) * r1, wheelY + Math.sin(a) * r1);
-        ctx.lineTo(cx + Math.cos(a) * r2, wheelY + Math.sin(a) * r2);
-        ctx.stroke();
-      }
-
-      const clampedDeg = Math.max(-52, Math.min(52, visRoll));
-      const rad = clampedDeg * Math.PI / 180;
+      // 3. Build 3D Robot Geometry
+      const axleY = 0.56;
+      const tiltRad = Math.max(-52, Math.min(52, visRoll)) * Math.PI / 180;
       const danger = Math.abs(visRoll) > 35 || state.estop;
-      const accent = danger ? '#FF3B30' : '#007AFF';
+      const accentRgb = danger ? [255, 59, 48] : [0, 122, 255];
 
-      // Active arc fill
-      if (Math.abs(rad) > 0.008) {
-        ctx.strokeStyle = accent;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(cx, wheelY, arcR, -Math.PI / 2, -Math.PI / 2 + rad, rad < 0);
-        ctx.stroke();
+      const faces = [];
+      // Axle motor block
+      addBox(faces, 0, 0, 0, 1.28, 0.24, 0.26, tiltRad, axleY, [195, 200, 208], 'rgba(0,0,0,0.12)');
+      // Lower PCB deck
+      addBox(faces, 0, 0.28, 0, 1.18, 0.10, 0.62, tiltRad, axleY, [248, 250, 253], 'rgba(0,0,0,0.12)');
+      // 4 Aluminum standoffs
+      for (const sx of [-0.46, 0.46]) {
+        for (const sz of [-0.20, 0.20]) {
+          addBox(faces, sx, 0.68, sz, 0.08, 0.72, 0.08, tiltRad, axleY, [205, 210, 218], 'rgba(0,0,0,0.10)');
+        }
       }
+      // Battery pack (middle)
+      addBox(faces, 0, 0.62, 0, 0.72, 0.28, 0.40, tiltRad, axleY, danger ? [255, 215, 212] : [220, 236, 255], 'rgba(0,0,0,0.12)');
+      // Upper control deck
+      addBox(faces, 0, 1.08, 0, 1.18, 0.11, 0.62, tiltRad, axleY, [255, 255, 255], 'rgba(0,0,0,0.14)');
+      // OLED & MCU Accent Strip on top deck
+      addBox(faces, 0, 1.16, 0.08, 0.54, 0.05, 0.28, tiltRad, axleY, accentRgb, 'rgba(0,0,0,0.10)');
 
-      // ===== Detailed 2-Deck Balancing Robot Body =====
-      ctx.save();
-      ctx.translate(cx, wheelY);
-      ctx.rotate(rad);
+      // Left (-X) & Right (+X) 3D Wheels
+      addWheel(faces, -0.78, axleY, 0.24, axleY, wheelAngleL, accentRgb);
+      addWheel(faces,  0.78, axleY, 0.24, axleY, wheelAngleR, accentRgb);
 
-      // Lower chassis pillar
-      ctx.fillStyle = '#FFFFFF';
-      ctx.strokeStyle = '#2C2C2E';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(-16, -82, 32, 72, 9);
-      ctx.fill();
-      ctx.stroke();
+      // 4. Depth-sort (Painter's Algorithm) & Shade Faces
+      const lightDir = [0.42, 0.80, -0.42];
+      const drawList = faces.map(f => {
+        const cpts = f.pts.map(toCam);
+        const avgZ = cpts.reduce((s, p) => s + p[2], 0) / cpts.length;
+        // Face normal for lighting
+        const a = f.pts[0], b = f.pts[1], c = f.pts[2];
+        const ux = b[0]-a[0], uy = b[1]-a[1], uz = b[2]-a[2];
+        const vx = c[0]-a[0], vy = c[1]-a[1], vz = c[2]-a[2];
+        let nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
+        const nl = Math.hypot(nx, ny, nz) || 1;
+        nx /= nl; ny /= nl; nz /= nl;
+        const ndotl = Math.abs(nx*lightDir[0] + ny*lightDir[1] + nz*lightDir[2]);
+        const shade = 0.62 + 0.45 * ndotl;
+        return { f, ppts: cpts.map(p => project(p, w, h, fov)), avgZ, shade };
+      }).sort((a, b) => b.avgZ - a.avgZ);
 
-      // Upper battery & MCU deck highlight
-      ctx.fillStyle = danger ? 'rgba(255,59,48,0.14)' : 'rgba(0,122,255,0.12)';
-      ctx.beginPath();
-      ctx.roundRect(-12, -77, 24, 22, 5);
-      ctx.fill();
-
-      // Middle PCB horizontal shelf line
-      ctx.strokeStyle = '#D1D1D6';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(-13, -46);
-      ctx.lineTo(13, -46);
-      ctx.stroke();
-
-      // Status LED dot on top deck
-      ctx.fillStyle = state.estop ? '#FF3B30' : (state.connected || state.simMode ? '#34C759' : '#AEAEB2');
-      ctx.beginPath();
-      ctx.arc(0, -66, 3.5, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Center of gravity crosshair
-      ctx.fillStyle = accent;
-      ctx.beginPath();
-      ctx.arc(0, -32, 3.2, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Top pointer needle to arc
-      ctx.strokeStyle = accent;
-      ctx.lineWidth = 2;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(0, -82);
-      ctx.lineTo(0, -arcR - 2);
-      ctx.stroke();
-      ctx.restore();
-
-      // ===== Rotating Wheel with Tire & 5 Spokes =====
-      ctx.save();
-      ctx.translate(cx, wheelY);
-      ctx.rotate(wheelAngle);
-
-      // Outer rubber tire
-      ctx.fillStyle = '#2C2C2E';
-      ctx.beginPath();
-      ctx.arc(0, 0, wheelR, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Inner alloy rim
-      ctx.fillStyle = '#F7F8FB';
-      ctx.beginPath();
-      ctx.arc(0, 0, wheelR - 5.5, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 5 alloy spokes
-      ctx.strokeStyle = '#8E8E93';
-      ctx.lineWidth = 2;
-      for (let i = 0; i < 5; i++) {
-        const a = (i * Math.PI * 2) / 5;
+      drawList.forEach(({ f, ppts, shade }) => {
+        ctx.fillStyle = shadeColor(f.rgb, shade);
         ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * 4, Math.sin(a) * 4);
-        ctx.lineTo(Math.cos(a) * (wheelR - 6), Math.sin(a) * (wheelR - 6));
-        ctx.stroke();
-      }
-
-      // Center hub
-      ctx.fillStyle = accent;
-      ctx.beginPath();
-      ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-
-      // Direction motion chevron if moving
-      if (Math.abs(avgVel) > 0.12) {
-        const dir = avgVel > 0 ? 1 : -1;
-        const ax = cx + dir * 48, ay = wheelY;
-        ctx.strokeStyle = accent;
-        ctx.lineWidth = 2;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.beginPath();
-        ctx.moveTo(ax - dir * 5, ay - 5);
-        ctx.lineTo(ax, ay);
-        ctx.lineTo(ax - dir * 5, ay + 5);
-        ctx.stroke();
-      }
+        ppts.forEach((p, i) => i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+        ctx.closePath();
+        ctx.fill();
+        if (f.stroke) {
+          ctx.strokeStyle = f.stroke;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+        // Draw rotating 5 spokes on outer wheel rims
+        if (f.isRim) {
+          const center2d = project(toCam([f.xSide, f.axleY, 0]), w, h, fov);
+          ctx.strokeStyle = '#8E8E93';
+          ctx.lineWidth = 1.6;
+          for (let k = 0; k < 5; k++) {
+            const ang = f.spinAngle + (k * Math.PI * 2) / 5;
+            const tip = project(toCam([f.xSide, f.axleY + Math.sin(ang) * f.radius * 0.72, Math.cos(ang) * f.radius * 0.72]), w, h, fov);
+            ctx.beginPath();
+            ctx.moveTo(center2d[0], center2d[1]);
+            ctx.lineTo(tip[0], tip[1]);
+            ctx.stroke();
+          }
+          ctx.fillStyle = `rgb(${f.accentRgb[0]},${f.accentRgb[1]},${f.accentRgb[2]})`;
+          ctx.beginPath();
+          ctx.arc(center2d[0], center2d[1], 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
     }
     requestAnimationFrame(renderStage);
   }

@@ -33,7 +33,9 @@
 
   html, body {
     margin: 0; padding: 0;
-    height: 100dvh; height: 100vh;
+    height: 100vh;
+    height: 100dvh;
+    height: var(--app-h, 100dvh);
     overflow: hidden;
     background: var(--bg);
     color: var(--ink);
@@ -100,18 +102,18 @@
     box-shadow: var(--shadow);
   }
 
-  /* ===== HERO VEHICLE STAGE (Large 3D Viewport, ~52% of screen) ===== */
+  /* ===== HERO VEHICLE STAGE (Adaptive: fills spare height without ever pushing cockpit off-screen) ===== */
   .hero-card {
     position: relative;
     overflow: hidden;
     display: flex; flex-direction: column;
-    flex: 1.25; min-height: 260px;
+    flex: 1 1 0; min-height: 175px;
   }
 
   .stage-wrap {
     position: relative;
     width: 100%;
-    flex: 1; min-height: 220px;
+    flex: 1 1 0; min-height: 130px;
     background: linear-gradient(180deg, #FFFFFF 0%, #F4F6FA 74%, #EAECEF 100%);
     touch-action: none;
   }
@@ -177,18 +179,19 @@
   /* Compact Telemetry Footer inside Hero Card */
   .hero-metrics {
     display: grid; grid-template-columns: repeat(4, 1fr);
-    padding: 10px 14px;
+    padding: 7px 12px;
     border-top: 1px solid var(--sep);
     background: var(--card);
+    flex-shrink: 0;
   }
-  .hm { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .hm { display: flex; flex-direction: column; align-items: center; gap: 1px; }
   .hm + .hm { border-left: 1px solid var(--sep); }
-  .hm-k { font-size: 10.5px; color: var(--ink-3); }
-  .hm-v { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .hm-k { font-size: 10px; color: var(--ink-3); }
+  .hm-v { font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
 
-  /* ===== COCKPIT DECK: Compact ergonomic height so 3D stage shines ===== */
+  /* ===== COCKPIT DECK: Adaptive height so "后" & "P 急停" are ALWAYS 100% visible ===== */
   .cockpit {
-    flex: 0 0 auto; height: 220px;
+    flex: 0 0 auto; height: clamp(194px, 31dvh, 224px);
     display: grid;
     grid-template-columns: 1.55fr 1fr;
     gap: 10px;
@@ -196,18 +199,21 @@
 
   /* Left: 360° Omnidirectional Stick */
   .joy-card {
-    padding: 10px 12px;
+    padding: 8px 12px;
     display: flex; flex-direction: column;
     align-items: center; justify-content: space-between;
+    min-height: 0;
   }
   .card-top-row {
     width: 100%; display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
   }
-  .c-label { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .c-label { font-size: 12.5px; font-weight: 600; color: var(--ink); }
   .c-val { font-size: 11.5px; font-weight: 600; color: var(--blue); font-variant-numeric: tabular-nums; }
 
   .joy-well {
-    width: 152px; height: 152px; max-width: 100%; aspect-ratio: 1 / 1;
+    width: clamp(128px, 21dvh, 152px); height: clamp(128px, 21dvh, 152px);
+    max-width: 100%; aspect-ratio: 1 / 1;
     border-radius: 50%;
     background: radial-gradient(circle at 50% 45%, #F9F9FB 0%, #EFEFF4 78%, #E6E6EC 100%);
     border: 1px solid rgba(0, 0, 0, 0.05);
@@ -260,29 +266,29 @@
 
   /* Right: Automotive Gear Shifter (挂挡杆 S / 3 / 2 / 1 / P) */
   .gear-card {
-    padding: 12px 12px;
+    padding: 8px 10px;
     display: flex; flex-direction: column;
     justify-content: space-between;
+    min-height: 0;
   }
 
   .shifter-area {
-    flex: 1;
+    flex: 1; min-height: 0;
     display: grid;
-    grid-template-columns: 1fr 44px;
-    gap: 8px;
+    grid-template-columns: 1fr 40px;
+    gap: 6px;
     align-items: stretch;
-    margin: 8px 0 4px;
-    min-height: 156px;
+    margin: 5px 0 2px;
   }
 
   .gear-labels {
     display: flex; flex-direction: column;
     justify-content: space-between;
-    padding: 6px 0;
+    padding: 2px 0;
   }
   .g-item {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 4px 8px; border-radius: 8px;
+    padding: 2px 7px; border-radius: 7px;
     cursor: pointer; transition: all .15s;
   }
   .g-code {
@@ -1460,7 +1466,13 @@
   }
   simBtn.addEventListener('click', toggleSim);
 
+  function syncViewportHeight() {
+    document.documentElement.style.setProperty('--app-h', `${window.innerHeight}px`);
+  }
+  syncViewportHeight();
+
   window.addEventListener('resize', () => {
+    syncViewportHeight();
     if (joyPtrId === null) updateJoy(0, 0, false);
     if ($('tab-chart').classList.contains('active')) drawScope();
   });
